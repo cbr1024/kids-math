@@ -12,9 +12,10 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; }
-button, select { font: inherit; color: inherit; }
-button, select {
+button, select, input { font: inherit; color: inherit; }
+button, select, input {
   min-height: 44px;
   padding: .55rem .75rem;
   border: 1px solid var(--line);
@@ -22,7 +23,7 @@ button, select {
   background: var(--surface);
 }
 button { cursor: pointer; }
-button:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 button:disabled { color: #63788d; background: #edf1f5; cursor: default; }
 button[aria-pressed="true"] { border-color: var(--accent); background: var(--tint); color: #17498e; }
 
@@ -31,6 +32,9 @@ button[aria-pressed="true"] { border-color: var(--accent); background: var(--tin
 .masthead h1 { margin: 0; font-size: clamp(1.55rem, 4vw, 2.2rem); letter-spacing: -.04em; }
 .masthead p { margin: .35rem 0 0; color: var(--muted); font-size: .95rem; }
 .controls { display: grid; gap: .65rem; margin-bottom: .9rem; }
+.worksheet-tools { display: grid; gap: .65rem; }
+.math-topics, .number-tabs, .number-print-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.math-topics button { flex: 1; padding-inline: .45rem; font-weight: 700; }
 .subjects { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
 .subjects button { text-align: left; font-weight: 750; padding: .8rem .9rem; }
 .subjects small { display: block; margin-top: .15rem; color: var(--muted); font-size: .75rem; font-weight: 500; }
@@ -78,6 +82,36 @@ main { padding-bottom: 2rem; }
 .explanation { margin-top: .15rem; color: var(--muted); }
 #print-output { display: none; }
 
+.number-basics { max-width: 43rem; margin-inline: auto; }
+.number-intro p { margin: .25rem 0; color: var(--muted); }
+.number-tabs { margin-top: .85rem; }
+.number-tabs button { flex: 1; padding-inline: .4rem; font-weight: 700; }
+.number-lesson { line-height: 1.6; }
+.number-lesson h3 { margin: 1.05rem 0 .3rem; font-size: 1.15rem; }
+.number-lesson h4 { margin: 1rem 0 .5rem; }
+.number-lesson p { margin: .45rem 0; }
+.place-table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; }
+.place-table caption { text-align: left; padding: .35rem 0; font-weight: 700; }
+.place-table th, .place-table td { border: 1px solid var(--line); padding: .45rem .15rem; }
+.place-table th { background: #f2f6fa; }
+.place-table th:first-child { width: 27%; }
+.place-table td { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.place-table .place-highlight { background: var(--tint); color: #17498e; font-weight: 750; }
+.number-example { padding: .65rem .75rem; border-left: 3px solid var(--accent); background: #f3f8ff; }
+.number-exercise { padding: .7rem .8rem; margin-bottom: .55rem; border: 1px solid var(--line); border-radius: .65rem; }
+.number-exercise label { font-weight: 700; }
+.number-fields { display: flex; gap: .4rem; margin-top: .45rem; }
+.number-fields input { width: 7em; min-width: 0; }
+.number-fields button { background: var(--accent); color: white; border-color: var(--accent); }
+.number-exercise .number-feedback { margin: .45rem 0 0; color: #814811; font-size: .94rem; }
+.number-exercise .number-feedback:empty { margin: 0; }
+.number-exercise .number-feedback[data-result="correct"] { color: #135d45; }
+.number-print-actions { margin-top: .9rem; }
+.number-print-actions button { flex: 1; }
+.number-worksheet-list li { margin-bottom: 1.2em; break-inside: avoid; }
+.number-worksheet-topic { margin: 0; font-size: .88em; font-weight: 700; }
+.number-worksheet .blank { height: 6mm; width: 55mm; }
+
 @media (max-width: 620px) {
   .masthead { padding-block: 1.1rem .75rem; }
   .subjects button { text-align: center; padding: .6rem .22rem; font-size: .9rem; }
@@ -124,4 +158,9 @@ main { padding-bottom: 2rem; }
   .answers .question-list li { min-height: 10mm; }
   .explanation { margin-top: .7mm; }
   .passage { background: transparent; border-color: #686868; }
+  .number-tabs, .number-print-actions, .number-fields { display: none; }
+  .number-worksheet .place-table { max-width: 115mm; margin: 2mm 0; }
+  .number-worksheet .place-table td { height: 8mm; }
+  .number-worksheet .answer { display: inline-block; margin-top: .2em; }
+  .number-worksheet-list li { margin-bottom: 4mm; }
 }

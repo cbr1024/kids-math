@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="2027년 1~2월 초등 수학 복습과 예습을 위한 날짜별 30문제, 정답과 해설, A4 학습지입니다.">
   <title>매일 공부 30문제 · 2027</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./app.mjs"></script>
+  <link rel="stylesheet" href="./styles.css?v=number-basics">
+  <script type="module" src="./app.mjs?v=number-basics"></script>
 </head>
 <body>
   <header class="masthead">
@@ -20,22 +20,28 @@
       <button type="button" data-sub="영어" aria-pressed="false">영어<small>보충 학습</small></button>
       <button type="button" data-sub="한문" aria-pressed="false">한문<small>보충 학습</small></button>
     </div>
-    <div class="toolbar">
-      <label for="month">학습 월<select id="month"></select></label>
-      <label for="day">학습 날짜<select id="day"></select></label>
-      <div class="date-nav">
-        <button id="prev" type="button">이전 날짜</button>
-        <button id="next" type="button">다음 날짜</button>
-      </div>
+    <div class="math-topics" id="math-topics" role="group" aria-label="수학 학습">
+      <button id="math-daily" type="button" aria-pressed="true">날짜별 학습지</button>
+      <button id="math-basics" type="button" aria-pressed="false">수의 기초</button>
     </div>
-    <div class="actions">
-      <div class="views" role="group" aria-label="학습지 보기">
-        <button id="problem-view" type="button" aria-pressed="true">문제지</button>
-        <button id="key" type="button" aria-pressed="false">정답·해설</button>
+    <div class="worksheet-tools" id="worksheet-tools">
+      <div class="toolbar">
+        <label for="month">학습 월<select id="month"></select></label>
+        <label for="day">학습 날짜<select id="day"></select></label>
+        <div class="date-nav">
+          <button id="prev" type="button">이전 날짜</button>
+          <button id="next" type="button">다음 날짜</button>
+        </div>
       </div>
-      <div class="print-actions" role="group" aria-label="인쇄와 PDF">
-        <button id="print" type="button">이 날짜 인쇄 / PDF</button>
-        <button id="all" type="button">한 달 인쇄 / PDF</button>
+      <div class="actions">
+        <div class="views" role="group" aria-label="학습지 보기">
+          <button id="problem-view" type="button" aria-pressed="true">문제지</button>
+          <button id="key" type="button" aria-pressed="false">정답·해설</button>
+        </div>
+        <div class="print-actions" role="group" aria-label="인쇄와 PDF">
+          <button id="print" type="button">이 날짜 인쇄 / PDF</button>
+          <button id="all" type="button">한 달 인쇄 / PDF</button>
+        </div>
       </div>
     </div>
   </nav>

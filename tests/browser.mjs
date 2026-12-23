@@ -8,6 +8,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const url = process.env.KIDS_MATH_URL ?? 'http://127.0.0.1:8278/';
 const evidence = process.env.KIDS_MATH_EVIDENCE_DIR;
+const basicsEvidence = process.env.KIDS_MATH_BASICS_EVIDENCE_DIR ?? evidence;
 const browser = await chromium.launch({
   executablePath: process.env.BRAVE_EXECUTABLE ?? '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser',
   headless: true,
@@ -82,8 +83,80 @@ async function verifyPrint(page, { button, count, subject, mode, image, singlePa
   console.log(`PDF · ${dates[0]}~${dates.at(-1)} · ${subject} ${mode} · A4 ${pageCount}장 · 날짜마다 1~30번 확인`);
 }
 
+async function verifyNumberBasics(mobile, desktop) {
+  const basics = mobile.getByRole('button', { name: '수의 기초', exact: true });
+  assert.equal(await basics.count(), 1, '수학에서 수의 기초로 들어갈 수 있어야 합니다.');
+  await basics.click();
+  assert.equal(await mobile.locator('#number-basics h2').textContent(), '수의 기초');
+  assert.deepEqual(await mobile.locator('.place-table:visible thead th').allTextContents(), ['수', '천', '백', '십', '일']);
+  assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth), 390);
+  if (basicsEvidence) await mobile.screenshot({ path: join(basicsEvidence, 'number-basics-mobile.jpg'), quality: 85 });
+
+  async function answer(id, value) {
+    const form = mobile.locator(`[data-exercise="${id}"]`);
+    await form.locator('input').fill(value);
+    await form.getByRole('button', { name: '확인' }).click();
+    return form.getByRole('status').textContent();
+  }
+
+  assert.match(await answer('hundreds', '2'), /정답!/);
+  assert.match(await answer('thousands', '2'), /정답!/);
+  assert.match(await answer('hundreds-zero', '0'), /정답!/);
+  await mobile.getByRole('button', { name: '다음 수', exact: true }).click();
+  assert.match(await answer('next-119', '200'), /백의 자리.*십의 자리/u);
+  if (basicsEvidence) await mobile.locator('[data-exercise="next-119"]').screenshot({
+    path: join(basicsEvidence, 'number-basics-119.jpg'), quality: 85,
+  });
+  assert.match(await answer('next-119', '120'), /정답!/);
+  assert.match(await answer('next-199', '200'), /정답!/);
+  assert.match(await answer('next-999', '1,000'), /정답!/);
+
+  await mobile.getByRole('button', { name: '자리 맞춰 더하기', exact: true }).click();
+  assert.match(await answer('add-111-11', '1121'), /네 자리.*일의 자리/u);
+  if (basicsEvidence) await mobile.locator('[data-exercise="add-111-11"]').screenshot({
+    path: join(basicsEvidence, 'number-basics-1121.jpg'), quality: 85,
+  });
+  assert.match(await answer('add-111-11', '122'), /정답!/);
+  assert.match(await answer('add-109-11', '120'), /정답!/);
+  assert.match(await answer('add-105-12', ''), /숫자를 써/u);
+  assert.match(await answer('add-105-12', '1,1,7'), /숫자를 써/u);
+  assert.match(await answer('add-105-12', '117'), /정답!/);
+
+  await mobile.getByRole('button', { name: '날짜별 학습지', exact: true }).click();
+  assert.equal(await mobile.locator('#out h2').textContent(), '수학 문제지');
+  assert.equal(await mobile.locator('#out li').count(), 30);
+
+  const directUrl = new URL(url);
+  directUrl.searchParams.set('unit', 'number-basics');
+  await desktop.goto(directUrl.href);
+  await desktop.locator('#number-basics').waitFor();
+  for (const [label, title] of [
+    ['수의 기초 연습지 인쇄 / PDF', '수의 기초 연습지'],
+    ['수의 기초 정답지 인쇄 / PDF', '수의 기초 정답·해설'],
+  ]) {
+    await desktop.getByRole('button', { name: label, exact: true }).click();
+    assert.equal(await desktop.locator('#print-output h2').textContent(), title);
+    assert.equal(await desktop.locator('#print-output li').count(), 9);
+    if (label.includes('연습지')) {
+      assert.deepEqual(await desktop.locator('#print-output .place-table thead th').allTextContents(), ['수', '천', '백', '십', '일']);
+    }
+    const pdf = await desktop.pdf({ preferCSSPageSize: true });
+    const info = execFileSync('pdfinfo', ['-'], { input: pdf, encoding: 'utf8' });
+    const bbox = execFileSync('pdftotext', ['-bbox', '-', '-'], { input: pdf, encoding: 'utf8' });
+    assert.match(info, /^Pages:\s+1$/m);
+    assert.deepEqual(questionNumbers(bbox), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    if (basicsEvidence && label.includes('연습지')) {
+      const shot = execFileSync('pdftoppm', ['-png', '-singlefile', '-r', '110', '-'], { input: pdf });
+      await writeFile(join(basicsEvidence, 'number-basics-print.png'), shot);
+    }
+    await desktop.evaluate(() => dispatchEvent(new Event('afterprint')));
+  }
+  console.log('수의 기초 · 직접 링크 · 0의 자리 · 119→200/120 · 199→200 · 999→1,000 · 111+11→1121/122 · 연습지·정답지 각 A4 한 장');
+}
+
 try {
   if (evidence) await mkdir(evidence, { recursive: true });
+  if (basicsEvidence && basicsEvidence !== evidence) await mkdir(basicsEvidence, { recursive: true });
 
   const mobile = await openPage({ width: 390, height: 844 }, true);
   assert.equal(await mobile.locator('#out h2').textContent(), '수학 문제지');
@@ -135,6 +208,7 @@ try {
     await verifyPrint(desktop, { button: '#print', count: 1, subject, mode: '정답·해설' });
   }
 
+  await verifyNumberBasics(mobile, desktop);
   assert.deepEqual(failures, []);
   console.log('Brave 실제 탐색과 PDF 검증을 모두 마쳤습니다.');
 } finally {
