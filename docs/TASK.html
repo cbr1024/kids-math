@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KM-01 · 날짜별 수학 학습지</title>
+<style>
+  body { margin: 2rem auto; padding: 0 1rem; max-width: 55rem; font: 1rem/1.65 system-ui, sans-serif; color: #192b40; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: .5rem; text-align: left; border-bottom: 1px solid #d8e0e9; }
+  a { color: #2852a2; }
+</style>
+<main>
+  <h1>KM-01 · 날짜별 수학 학습지</h1>
+  <p>Kids Math 주 작업 · 직접 수행 · 지시 v1. 기존 2027년 1~2월 학습지를 기준으로 검증합니다.</p>
+  <section id="definition">
+    <h2>지시 — 날짜 선택과 인쇄 완료</h2>
+    <p>수학 30문제와 정답·해설을 날짜별로 확인하고 하루와 한 달 단위로 인쇄할 수 있게 합니다. 네 과목의 화면과 날짜·인쇄 흐름을 공통으로 사용하되, 과목 데이터는 앞으로 영어를 확장할 수 있게 분리합니다.</p>
+    <table id="feature-acceptance">
+      <thead><tr><th>기능</th><th>인수 기준</th><th>테스트</th></tr></thead>
+      <tbody>
+        <tr><td>KM-DATE · 과목과 날짜</td><td>AC-1 · 선택한 과목과 날짜가 화면과 일치하며, 이전·다음에서 월 경계를 올바르게 이동합니다.</td><td>TC-1 · Brave 모바일·데스크톱 조작</td></tr>
+        <tr><td>KM-MATH · 수학 문제와 해설</td><td>AC-2 · 모든 학습일에 30문제와 대응 정답·해설이 있습니다.</td><td>TC-2 · 날짜별 전체 수학 문항 검산</td></tr>
+        <tr><td>KM-PRINT · 하루·월 PDF</td><td>AC-3 · 수학은 A4 하루 한 장으로 30문제를 모두 표시하며, 문제지와 정답지를 각각 인쇄할 수 있습니다.</td><td>TC-3 · 인쇄 동작과 PDF 쪽 수·내용 확인</td></tr>
+        <tr><td>KM-SUBJECT · 과목 확장</td><td>AC-4 · 선택한 과목의 문제와 정답만 표시하며 각 과목 콘텐츠를 독립적으로 확장할 수 있습니다.</td><td>TC-4 · 과목 전환·문항 수 확인</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section id="results">
+    <h2>수행 결과</h2>
+    <p>기준 버전 bc6fc5e에서 수학 1월 문제지 21일치가 A4 42페이지로 분리되고, 영어로 이동한 뒤 날짜에 수학이 표시되는 현상을 재현했습니다.</p>
+    <p>날짜와 과목 선택, 문제지·정답지 전환, 인쇄용 문서 구성을 공통으로 처리합니다. 과목별 문제 생성은 독립 파일에 둡니다. 기존 수학 1,230문항의 질문과 정답을 보존했고, 국어의 중복 지문과 조사를 수정했습니다.</p>
+    <ul>
+      <li>AC-1, AC-4. 모바일과 데스크톱 Brave에서 과목 전환, 날짜 이동, 두 화면의 30문항을 확인했습니다.</li>
+      <li>AC-2. 1~2월 전체 수학 1,230문항의 정답과 해설을 확인했습니다.</li>
+      <li>AC-3. 수학 문제지와 정답지가 각각 1월 21장, 2월 20장으로 출력됩니다. 각 A4 장에서 모든 문항 번호를 확인했습니다.</li>
+    </ul>
+    <p><a href="tests.html">검증 결과와 현재 화면 캡처</a></p>
+  </section>
+  <section id="acceptance">
+    <h2>인수 판단</h2>
+    <p>지시 v1의 날짜별 수학 학습지와 기존 보충 과목 전환을 로컬 검증 결과로 인수했습니다. 영어 음성 학습을 추가할 때 기존 영어 모듈과 공통 과목 진입점을 연결할 수 있습니다.</p>
+  </section>
+</main>
+</html>

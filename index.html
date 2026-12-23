@@ -1,57 +1,47 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>매일 공부 · 2027</title><style>
-*{box-sizing:border-box}body{margin:0;background:#eef2f6;color:#182b40;font-family:system-ui,sans-serif}header,nav{max-width:900px;margin:auto;padding:20px}h1{margin:0;font-size:28px}button,select{font:inherit;padding:10px;border:1px solid #aab8c5;border-radius:8px;background:white;color:inherit}nav{display:flex;gap:8px;flex-wrap:wrap}main{max-width:800px;margin:auto}.sheet{background:white;padding:24px;margin:12px;box-shadow:0 3px 15px #0001}.meta{border-bottom:2px solid;padding-bottom:12px}ol{display:grid;grid-template-columns:1fr 1fr;gap:0 32px;padding-left:26px}li{padding:12px 0;min-height:65px;break-inside:avoid;line-height:1.5}.answer{font-weight:bold;color:#17634c}.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.sheet h2{font-size:22px}@media(max-width:550px){ol{grid-template-columns:1fr}.sheet{padding:16px}}@page{size:A4;margin:12mm}@media print{body{background:white;color:black;font-size:12pt}header,nav{display:none}main{max-width:none}.sheet{margin:0;padding:0;box-shadow:none;break-after:page}.sheet:last-child{break-after:auto}ol{grid-template-columns:1fr 1fr;gap:0 20px}li{min-height:57px;padding:8px 0}.answer{color:black}}
-.answers li{font-size:14px;min-height:65px}.answers strong{display:block;margin-bottom:4px}@media print{.answers li{font-size:10pt;min-height:57px}} .blank{margin-top:5px;color:#777} @media print{.blank{color:#555}} 
-header{padding:30px 20px 12px}header h1{letter-spacing:-1.5px;font-size:32px}header p{color:#64748b;margin:8px 0}body{background:#f4f6fb}nav{display:block;padding:12px 20px}.subjects{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}.subjects button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px;border:2px solid transparent;border-radius:18px;font-weight:800;background:#fff;box-shadow:0 3px 12px #182b4008}.subjects b{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;font-size:23px;background:#ffe8d6;color:#a64e24}.subjects button:nth-child(2) b{background:#dbeafe;color:#245ca5}.subjects button:nth-child(3) b{background:#d9f4e6;color:#18704b}.subjects button:nth-child(4) b{background:#ede4ff;color:#7044ac}.subjects button.active{border-color:#5269bd;background:#f8f9ff}.subjects small{font-weight:400;color:#64748b;font-size:12px}.toolbar,.actions{display:flex;align-items:end;gap:8px;flex-wrap:wrap;background:white;padding:12px;border-radius:14px;margin-bottom:8px}.toolbar label{display:grid;gap:4px;font-size:12px;color:#64748b}.actions button{font-size:13px;border-color:#dbe2ec}.actions #print{background:#4059a8;color:white;border-color:#4059a8}.sheet{border-radius:16px}.meta h2{margin:0 0 12px}.blank{margin-top:8px}@media(max-width:550px){.subjects{grid-template-columns:repeat(2,1fr)}.subjects button{padding:12px}.toolbar label{flex:1;min-width:120px}.toolbar select{width:100%}.actions button{flex:1;min-width:135px}}@media print{.sheet{border-radius:0}.sheet ol{grid-template-columns:1fr 1fr}.sheet li{min-height:48px;font-size:11pt}.answers li{font-size:10pt}}
-</style><header><h1>매일 공부 30문제</h1><p>2027년 1학년 복습 · 2학년 준비 | 국어·수학: 2022 개정 교육과정 참고</p></header><nav><div class="subjects" role="group" aria-label="과목 선택"><button data-sub="영어"><b>Aa</b>영어<small>저학년 보충 학습</small></button><button data-sub="국어"><b>책</b>국어<small>읽기와 이해</small></button><button data-sub="수학"><b>＋</b>수학<small>수와 연산</small></button><button data-sub="한문"><b>字</b>한문<small>저학년 보충 학습</small></button></div><select id="subject" hidden><option>영어</option><option>국어</option><option selected>수학</option><option>한문</option></select><div class="toolbar"><label>학습 월<select id="month"><option value="1">1월 · 1학년 복습</option><option value="2">2월 · 2학년 준비</option></select></label><label>학습 날짜<select id="day" aria-label="학습 날짜"></select></label><button id="prev">이전</button><button id="next">다음</button></div><div class="actions"><button id="print">오늘 인쇄 / PDF</button><button id="all">한 달 인쇄 / PDF</button><button id="key">정답지 보기</button><button id="keyprint">오늘 정답지 인쇄 / PDF</button><button id="keyall">한 달 정답지 인쇄 / PDF</button></div></nav><main id="out"></main><script>
-const $=id=>document.getElementById(id),dates=[];for(let m=1;m<=2;m++)for(let d=1;d<=new Date(2027,m,0).getDate();d++){let w=new Date(2027,m-1,d).getDay();if(w>0&&w<6)dates.push({m,d,w})}
-function mathProblems(m,d){let s=m*1000+d;function r(a,b){s=(Math.imul(s,1664525)+1013904223)>>>0;return a+s%(b-a+1)}let p=[],seen=new Set();function add(q,a){if(seen.has(q))return false;seen.add(q);p.push([q,a]);return true}let max=m===1? (d<12?20:99):99;while(p.length<8){let a=r(2,max-1),b=r(1,max-a);if(p.length%2===0)add(a+' + '+b+' = ______',a+b);else add((a+b)+' - '+b+' = ______',a)}while(p.length<12){let a=r(2,30),b=r(1,20);if(p.length%2===0)add(a+' + □ = '+(a+b),b);else add((a+b)+' - □ = '+a,b)}
-let n=r(11,89),k=r(2,5),x=r(1,9);add(n+'의 10의 자리와 1의 자리 숫자는?',Math.floor(n/10)+', '+n%10);add(x+', '+(x+k)+', '+(x+2*k)+', □, □', (x+3*k)+', '+(x+4*k));let a=r(10,49),b=r(50,99);add(a+'와 '+b+' 중 큰 수는?',b);
-if(m===1){let h=r(1,8),t=r(1,3);add('오후 '+h+'시에서 '+t+'시간 뒤는 몇 시인가요?',(h+t)+'시')}else{let a=r(2,5),b=r(2,5);add(a+'개씩 '+b+'묶음은 모두 몇 개인가요?',a*b)}
-let names=['사과','연필','사탕','구슬'];for(let i=0;i<4;i++){let a=r(10,m===1?35:60),b=r(2,9),c=r(1,8);if(i===0)add(names[i]+'가 '+a+'개 있습니다. '+b+'개를 더 받으면 모두 몇 개일까요?',a+b);if(i===1)add(names[i]+'이 '+a+'자루 있습니다. '+b+'자루를 주면 몇 자루 남을까요?',a-b);if(i===2)add(names[i]+'이 '+a+'개 있습니다. '+b+'개를 먹고 '+c+'개를 받으면 몇 개일까요?',a-b+c);if(i===3){if(m===2)add('한 상자에 구슬이 '+b+'개씩 있습니다. '+c+'상자에는 모두 몇 개일까요?',b*c);else add('구슬 '+a+'개 중 빨간 구슬이 '+b+'개입니다. 나머지는 몇 개일까요?',a-b)}}return p}
-function mathExplain(q,a,i){
-let ns=(q.match(/\d+/g)||[]).map(Number),[x,y,z]=ns;
-if(i<8){if(q.includes('+'))return x+'에서 '+y+'만큼 더 세면 '+a+'이 돼요.';return x+'에서 '+y+'만큼 거꾸로 세면 '+a+'이 남아요.'}
-if(i<12){if(q.includes('+'))return y+'에서 '+x+'을 빼면 빈칸에 들어갈 수 '+a+'을 알 수 있어요.';return x+'에서 '+y+'을 빼면 없어진 수 '+a+'을 알 수 있어요.'}
-if(i===12)return x+'은 10씩 묶으면 '+Math.floor(x/10)+'묶음, 낱개는 '+x%10+'개예요.';
-if(i===13)return '앞의 수에 '+(y-x)+'씩 더해 보세요. 다음 두 수는 '+a+'예요.';
-if(i===14)return '십의 자리부터 비교해요. '+Math.floor(y/10)+'이 '+Math.floor(x/10)+'보다 크므로 '+a+'이 더 커요.';
-if(i===15){if(q.includes('시간'))return '시계의 짧은 바늘을 '+y+'칸 앞으로 움직이면 '+a+'가 돼요.';return Array(y).fill(x).join(' + ')+' = '+a+'예요.'}
-if(i===16)return x+'개에 '+y+'개를 더해요. '+x+' + '+y+' = '+a+'개예요.';
-if(i===17)return x+'자루에서 '+y+'자루를 빼요. '+x+' - '+y+' = '+a+'자루예요.';
-if(i===18)return '먼저 '+x+' - '+y+' = '+(x-y)+', 그다음 '+(x-y)+' + '+z+' = '+a+'개예요.';
-if(q.includes('상자'))return Array(y).fill(x).join(' + ')+' = '+a+'개예요.';
-return x+'개에서 빨간 구슬 '+y+'개를 빼면 '+a+'개가 남아요.';
-}
-
-const words='사과 바나나 포도 딸기 수박 참외 복숭아 자두 감자 고구마 당근 오이 호박 배추 무 양파 토끼 고양이 강아지 거북이 기린 사자 코끼리 원숭이 다람쥐 여우 곰 오리 참새 까치 비둘기 펭귄 학교 교실 책상 의자 연필 지우개 공책 가방 칠판 색종이 그림책 운동장 놀이터 신발 양말 모자 장갑 우산 시계 거울 수건 비누 칫솔 치약 냉장고 접시 숟가락 젓가락 바다 하늘 구름 바람 나무 꽃잎 풀잎 강물 산길 눈사람 별빛 달빛 햇살 친구 가족 동생 언니 오빠 형 누나 아버지 어머니'.split(' ');
-const han='一:한 일 二:두 이 三:석 삼 四:넉 사 五:다섯 오 六:여섯 육 七:일곱 칠 八:여덟 팔 九:아홉 구 十:열 십 人:사람 인 大:큰 대 小:작을 소 山:메 산 水:물 수 火:불 화 木:나무 목 日:날 일 月:달 월 土:흙 토 口:입 구 目:눈 목 耳:귀 이 手:손 수 足:발 족 上:위 상 下:아래 하 中:가운데 중 王:임금 왕 子:아들 자 女:여자 여 男:사내 남 父:아버지 부 母:어머니 모 天:하늘 천 地:땅 지 白:흰 백 靑:푸를 청 赤:붉을 적 金:쇠 금'.split(/ (?=[一-龥]:)/).map(x=>x.split(':'));
-const stories=[
-['민수','학교','책','친구','함께 책을 읽었어요.'],
-['수지','공원','공','동생','함께 공놀이를 했어요.'],
-['지우','도서관','그림책','엄마','함께 그림책을 읽었어요.'],
-['하늘','놀이터','줄넘기','친구','함께 줄넘기를 했어요.'],
-['유나','집','색종이','언니','함께 종이접기를 했어요.'],
-['준호','운동장','축구공','형','함께 축구를 했어요.'],
-['서연','정원','물뿌리개','아빠','함께 꽃에 물을 주었어요.'],
-['도윤','교실','색연필','친구','함께 그림을 그렸어요.'],
-['지민','바닷가','모래삽','동생','함께 모래성을 만들었어요.'],
-['예린','부엌','접시','할머니','함께 간식을 준비했어요.']
-];
-function subject(){return $('subject').value}
-function problems(m,d){if(subject()==='수학'){let p=mathProblems(m,d).slice(0,20);let extra=[];const add=(q,a,e)=>extra.push([q,a,e]);let n=10+(d*7)%80,k=1+d%8;
-add(n+'은 짝수인가요, 홀수인가요?',n%2?'홀수':'짝수','두 개씩 짝을 지으면 '+(n%2?'하나가 남아요.':'남는 것이 없어요.'));
-add('□ + '+k+' = 10',10-k,'10에서 '+k+'을 빼요.');
-add('삼각형의 꼭짓점은 몇 개인가요?',3,'뾰족한 모서리가 만나는 점을 세어요.');
-add('사각형의 변은 몇 개인가요?',4,'둘레의 곧은 선을 하나씩 세어요.');
-add('공과 주사위 중 잘 굴러가는 것은?', '공','공은 둥근 모양이에요.');
-add('빨강, 파랑, 빨강, 파랑, □. 다음 색은?', '빨강','두 색이 번갈아 나와요.');
-add('오전 '+k+'시에서 한 시간 뒤는?',(k+1)+'시','짧은 바늘을 한 칸 앞으로 움직여요.');
-if(m===1){add(n+'보다 1 작은 수는?',n-1,'수의 순서에서 바로 앞 수예요.');add('연필과 버스 중 보통 더 긴 것은?','버스','두 물건의 길이를 비교해요.');add('사과 '+k+'개, 배 '+(k+2)+'개 중 더 많은 것은?','배','배가 두 개 더 많아요.');}else{let v=100+d*13;add(v+'의 백의 자리 숫자는?',Math.floor(v/100),'오른쪽에서 세 번째 자리가 백의 자리예요.');add(v+'와 '+(v+10)+' 중 큰 수는?',v+10,'백의 자리부터 차례로 비교해요.');add('리본 '+(k+10)+'cm에서 '+k+'cm를 자르면?', '10cm','같은 단위끼리 빼요.');}return p.concat(extra);}let p=[],idx=dates.findIndex(x=>x.m===m&&x.d===d);const add=(q,a,e)=>p.push([q,a,e]);
-if(subject()==='영어'){const vocab='apple:사과 banana:바나나 grape:포도 orange:오렌지 peach:복숭아 pear:배 cat:고양이 dog:개 bird:새 fish:물고기 rabbit:토끼 bear:곰 lion:사자 duck:오리 book:책 pencil:연필 bag:가방 desk:책상 chair:의자 pen:펜 red:빨간색 blue:파란색 yellow:노란색 green:초록색 white:흰색 black:검은색 sun:해 moon:달 star:별 sky:하늘 tree:나무 flower:꽃 water:물 milk:우유 bread:빵 rice:밥 egg:달걀 ball:공 hat:모자 shoe:신발 hand:손 foot:발 eye:눈 nose:코 ear:귀 mouth:입 one:하나 two:둘 three:셋 four:넷 five:다섯 six:여섯 seven:일곱 eight:여덟 nine:아홉 ten:열 happy:행복한 sad:슬픈 big:큰 small:작은 hot:뜨거운 cold:차가운 run:달리다 jump:뛰다 read:읽다 eat:먹다 swim:수영하다 sing:노래하다'.split(' ').map(x=>x.split(':'));for(let i=0;i<30;i++){let [w,k]=vocab[(idx*7+i*3)%vocab.length];if(i%3===0)add(w+'의 뜻을 쓰세요.',k,w+'는 우리말로 '+k+'이라는 뜻이에요.');else if(i%3===1)add('「'+k+'」를 영어로 쓰세요.',w,'철자를 하나씩 읽어요. '+w.split('').join(' · '));else if(m===1)add(w+'의 첫 글자를 쓰세요.',w[0],w+'는 '+w[0]+'로 시작해요.');else add('빈칸에 알맞은 알파벳을 쓰세요. '+w[0]+'_'+w.slice(2)+' ('+k+')',w[1],w+'의 두 번째 글자는 '+w[1]+'예요.');}}
-else if(subject()==='한문'){for(let i=0;i<30;i++){let [h,v]=han[(idx*3+i)%han.length];if(i%3===0)add(h+'의 뜻과 소리를 쓰세요.',v,h+'는 '+v+'이라고 읽어요.');else if(i%3===1)add('「'+v+'」에 알맞은 한자를 쓰세요.',h,v+'에 해당하는 한자는 '+h+'예요.');else add(h+'를 두 번 따라 쓰세요.',h+' '+h,'한자의 모양을 살펴보고 천천히 따라 써요.');}}
-else {for(let j=0;j<6;j++){let [n,l,o,f,a]=stories[(idx+j*2)%stories.length],t=n+'는 아침에 일찍 일어났어요. '+f+'와 함께 '+l+'에 갔어요. '+o+'을(를) 가져갔어요. '+a+' 집에 돌아와 즐거웠던 일을 이야기했어요.';add('글 '+(j+1)+': '+t+' 누가 갔나요?',n,'첫 문장에 나온 사람을 찾아요.');add('글 '+(j+1)+': 어디에 갔나요?',l,'두 번째 문장에서 장소를 찾아요.');add('글 '+(j+1)+': 누구와 갔나요?',f,'함께 간 사람을 찾아요.');add('글 '+(j+1)+': 무엇을 가져갔나요?',o,'세 번째 문장을 읽어 봐요.');if(j%2===0)add('글 '+(j+1)+': 무엇을 했나요?',a,'네 번째 문장에서 함께 한 일을 찾아요.');else add('글 '+(j+1)+': 글을 읽고 느낀 점을 한 문장으로 쓰세요.','예: 함께 놀면 즐거울 것 같아요.','글의 내용과 관련된 자신의 생각을 쓰면 돼요.');}}
-return p}
-function explain(q,a,i,e){return e||mathExplain(q,a,i)}
-
-let keys=false;function answerSheet(x){let p=problems(x.m,x.d);return '<section class="sheet answers"><div class="meta"><h2>2027년 '+x.m+'월 '+x.d+'일 · '+subject()+' 정답과 해설</h2>부모님과 함께 확인해요</div><ol>'+p.map(([q,a,e],i)=>'<li><strong>정답: '+a+'</strong><div>'+explain(q,a,i,e)+'</div></li>').join('')+'</ol></section>'}function printKeys(all){$('out').innerHTML=(all?dates.filter(x=>x.m==+$('month').value):[selected()]).map(answerSheet).join('');window.print();render()}function selected(){return dates.find(x=>x.m==+$('month').value&&x.d==+$('day').value)}function sheet(x){let p=problems(x.m,x.d);return '<section class="sheet"><div class="meta"><h2>2027년 '+x.m+'월 '+x.d+'일 · '+subject()+' ('+'일월화수목금토'[x.w]+') · '+(x.m===1?'1학년 복습':'2학년 준비')+'</h2>이름: ____________　맞힌 문제: ______ / 30</div><ol>'+p.map(([q,a])=>'<li>'+q+'<div class="blank">________________</div>'+'</li>').join('')+'</ol></section>'}function render(){document.querySelectorAll('[data-sub]').forEach(b=>{b.classList.toggle('active',b.dataset.sub===subject());b.setAttribute('aria-pressed',b.dataset.sub===subject())}); $('out').innerHTML=keys?answerSheet(selected()):sheet(selected())}function options(){ $('day').innerHTML=dates.filter(x=>x.m==+$('month').value).map(x=>'<option value="'+x.d+'">'+x.m+'월 '+x.d+'일 · '+subject()+' ('+'일월화수목금토'[x.w]+')</option>').join('');render()}document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{$('subject').value=b.dataset.sub;render()});$('subject').onchange=render;$('month').onchange=options;$('day').onchange=render;$('key').onclick=()=>{keys=!keys;$('key').textContent=keys?'문제지 보기':'정답지 보기';render()};function move(n){let x=dates[dates.indexOf(selected())+n];if(x){$('month').value=x.m;options();$('day').value=x.d;render()}}$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('keyprint').onclick=()=>printKeys(false);$('keyall').onclick=()=>printKeys(true);$('print').onclick=()=>{$('out').innerHTML=sheet(selected());window.print();render()};$('all').onclick=()=>{$('out').innerHTML=dates.filter(x=>x.m==+$('month').value).map(sheet).join('');window.print();render()};options();
-</script></html>
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="2027년 1~2월 초등 수학 복습과 예습을 위한 날짜별 30문제, 정답과 해설, A4 학습지입니다.">
+  <title>매일 공부 30문제 · 2027</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <h1>매일 공부 30문제</h1>
+    <p>2027년 1학년 복습 · 2학년 준비</p>
+  </header>
+  <nav class="controls" aria-label="학습지 선택">
+    <div class="subjects" role="group" aria-label="과목">
+      <button type="button" data-sub="수학" aria-pressed="true">수학<small>수와 연산</small></button>
+      <button type="button" data-sub="국어" aria-pressed="false">국어<small>읽기와 이해</small></button>
+      <button type="button" data-sub="영어" aria-pressed="false">영어<small>보충 학습</small></button>
+      <button type="button" data-sub="한문" aria-pressed="false">한문<small>보충 학습</small></button>
+    </div>
+    <div class="toolbar">
+      <label for="month">학습 월<select id="month"></select></label>
+      <label for="day">학습 날짜<select id="day"></select></label>
+      <div class="date-nav">
+        <button id="prev" type="button">이전 날짜</button>
+        <button id="next" type="button">다음 날짜</button>
+      </div>
+    </div>
+    <div class="actions">
+      <div class="views" role="group" aria-label="학습지 보기">
+        <button id="problem-view" type="button" aria-pressed="true">문제지</button>
+        <button id="key" type="button" aria-pressed="false">정답·해설</button>
+      </div>
+      <div class="print-actions" role="group" aria-label="인쇄와 PDF">
+        <button id="print" type="button">이 날짜 인쇄 / PDF</button>
+        <button id="all" type="button">한 달 인쇄 / PDF</button>
+      </div>
+    </div>
+  </nav>
+  <main id="out" aria-label="선택한 학습지">
+    <noscript>학습지를 보려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+  </main>
+  <div id="print-output"></div>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KM-01 · 학습지 검증 결과</title>
+<style>
+  body { margin: 2rem auto; padding: 0 1rem; max-width: 62rem; font: 1rem/1.6 system-ui, sans-serif; color: #192b40; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: .6rem; text-align: left; border-bottom: 1px solid #d8e0e9; }
+  a { color: #2852a2; }
+  figure { margin: 1.25rem 0; }
+  figcaption { margin-bottom: .4rem; font-weight: 700; }
+  img { max-width: 100%; display: block; border: 1px solid #d8e0e9; }
+  .pdf-captures { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 650px) { .pdf-captures { grid-template-columns: 1fr; } }
+</style>
+<main>
+  <p><a href="../">학습지 열기</a> · <a href="TASK.html">작업 정의</a></p>
+  <h1>날짜별 학습지 검증 결과</h1>
+  <p>2026년 12월 23일 13:31 KST · Brave 헤드리스 Playwright · 모바일 390×844 및 데스크톱 1180×900</p>
+  <table>
+    <thead><tr><th>검증 항목</th><th>실행 결과</th></tr></thead>
+    <tbody>
+      <tr><td>TC-1 · 과목 및 날짜 이동</td><td>네 과목 선택, 1월 29일과 2월 1일 사이 왕복, 첫날 이전 및 마지막 날 다음 버튼 비활성화를 확인했습니다.</td></tr>
+      <tr><td>TC-2 · 수학 정답 검산</td><td>41일 × 30문제, 총 1,230문항의 정답을 검산하고 모든 해설을 확인했습니다. 기존 수학 질문과 정답을 전부 보존했습니다.</td></tr>
+      <tr><td>TC-3 · A4 PDF</td><td>수학 문제지와 정답지가 각각 1월 21장, 2월 20장입니다. PDF의 모든 장에서 날짜와 1~30번을 검사했습니다. 모바일 마지막 날 인쇄도 1장입니다.</td></tr>
+      <tr><td>TC-4 · 보충 과목</td><td>국어·영어·한문에서 30문제와 정답을 확인했습니다. 대표 날짜의 PDF에 1~30번이 모두 들어 있습니다. 국어 지문 문제지는 2장입니다.</td></tr>
+    </tbody>
+  </table>
+  <p>기존 공개본의 수학 1월 문제지 42장과 과목 변경 시 남는 날짜 표기를 재현했습니다. 수정본은 실제 인쇄 레이아웃으로 PDF를 생성해 페이지 수와 문항 번호를 검증했습니다. PDF 텍스트 추출 과정에서 열 사이 공백과 페이지 경계의 숫자 누락을 확인한 뒤, PDF에 들어 있는 단어 좌표를 기준으로 번호를 다시 검사했습니다.</p>
+  <figure>
+    <figcaption>모바일 · 날짜와 보기 전환, 수학 문제지</figcaption>
+    <img src="evidence/math-mobile.jpg" width="390" height="844" alt="수학을 선택하고 1월 1일 문제지를 보고 있는 모바일 화면">
+  </figure>
+  <figure>
+    <figcaption>데스크톱 · 수학 문제지</figcaption>
+    <img src="evidence/math-desktop.jpg" width="1180" height="900" alt="데스크톱에서 보는 날짜별 수학 학습지">
+  </figure>
+  <div class="pdf-captures">
+    <figure>
+      <figcaption>A4 출력 · 1월 1일 수학 문제지</figcaption>
+      <img src="evidence/math-print.png" width="909" height="1287" alt="수학 문제 1번부터 30번까지 한 장에 인쇄된 결과">
+    </figure>
+    <figure>
+      <figcaption>A4 출력 · 같은 날의 정답과 해설</figcaption>
+      <img src="evidence/math-answers-print.png" width="909" height="1287" alt="정답과 해설 30개가 한 장에 인쇄된 결과">
+    </figure>
+  </div>
+</main>
+</html>
