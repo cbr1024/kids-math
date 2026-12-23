@@ -1,4 +1,4 @@
-import { dateKey } from './calendar.mjs?v=daily-20261223';
+import { dateKey } from './calendar.mjs?v=calendar-days';
 
 const temporaryEditions = new Map();
 const editionKey = (scope, date) => `kids-math:worksheet:v1:${scope}:${dateKey(date)}`;
@@ -32,5 +32,6 @@ export function withEdition(date, edition) {
 }
 
 export function worksheetDateLabel(date) {
-  return `${date.year}년 ${date.month}월 ${date.day}일 (${date.weekday}) · ${(date.edition ?? 0) + 1}회차`;
+  const calendarDate = `${date.year}년 ${date.month}월 ${date.day}일 (${date.weekday})`;
+  return [calendarDate, date.session, `문제 세트 ${(date.edition ?? 0) + 1}`].filter(Boolean).join(' · ');
 }

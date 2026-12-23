@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>매일 공부 · 날짜와 학습 회차 검증</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 2rem auto; padding-inline: 1rem; max-width: 62rem; color: #182344; background: #f5f7fc; font: 1rem/1.6 system-ui, sans-serif; }
+  h1, h2 { line-height: 1.2; }
+  a { color: #304ed1; }
+  .examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .9rem; }
+  figure { margin: 0; padding: .75rem; border-radius: .8rem; background: white; }
+  figure img { display: block; width: 100%; height: auto; border: 1px solid #d6deec; border-radius: .55rem; }
+  figcaption { margin-top: .5rem; font-weight: 700; }
+</style>
+<main>
+  <h1>날짜와 학습 회차 검증</h1>
+  <p>날짜를 바꾸면 문항 순서가 달라집니다. 월별 회차는 학습일에만 올라가며, 문제를 초기화했을 때는 문제 세트 번호가 바뀝니다.</p>
+  <ul>
+    <li>2027년 10월 1일은 10-1, 10월 5일은 10-2로 표시됩니다. 10월 2일 토요일과 10월 4일 개천절 대체공휴일은 쉬는 날 화면을 표시합니다.</li>
+    <li>수학·국어·영어·한문에서 쉬는 날 그림이 열리고 날짜를 다시 고를 수 있습니다. 320픽셀 너비에서 가로로 넘치지 않습니다.</li>
+    <li>같은 날짜와 문제 세트를 다시 열면 문항 순서가 돌아옵니다. 수학 4단원 60문제를 A4 4장으로 출력하며, 정답·풀이 8장과 문항 순서 및 회차가 일치합니다.</li>
+    <li>공휴일은 대한민국 2018~2027년 자료를 사용합니다. 일정 범위 밖의 평일에는 날짜를 다시 고르도록 안내합니다.</li>
+  </ul>
+  <section>
+    <h2>Brave에서 캡처한 화면</h2>
+    <div class="examples">
+      <figure>
+        <img src="evidence/calendar/weekend-mobile.jpg" alt="토요일에 노는 날 화면과 동물 그림이 표시됩니다." width="390" height="844">
+        <figcaption><a href="../?subject=math&amp;date=2027-10-02">10월 2일 토요일</a></figcaption>
+      </figure>
+      <figure>
+        <img src="evidence/calendar/weekday-mobile.jpg" alt="더하기 문제지에 10-2와 문제 세트 1이 표시됩니다." width="390" height="844">
+        <figcaption><a href="../?subject=math&amp;topic=addition&amp;date=2027-10-05">10월 5일 학습지</a></figcaption>
+      </figure>
+      <figure>
+        <img src="evidence/calendar/holiday-desktop.jpg" alt="개천절 대체공휴일의 데스크톱 쉬는 날 화면입니다." width="1200" height="970">
+        <figcaption><a href="../?subject=math&amp;date=2027-10-04">10월 4일 대체공휴일</a></figcaption>
+      </figure>
+    </div>
+  </section>
+  <p><a href="https://www.kasa.go.kr/prog/plcyBrf/brief/kor/sub01_01_04/view.do?plcyBrfNo=431">우주항공청 2027년 월력요항</a> · <a href="https://github.com/hyunbinseo/holidays-kr/tree/c86d84d1c6487608253ca387dbf438ea994e0450">공휴일 자료</a></p>
+</main>
+</html>

@@ -1,7 +1,7 @@
-import { dateKey, moveDate, studyDate, today } from './calendar.mjs?v=daily-20261223';
+import { dateKey, moveDate, studyDate, today } from './calendar.mjs?v=calendar-days';
 import { element } from './dom.mjs';
-import { dailyMath, dailyQuestionCount, mathTopics } from './subjects/daily-math.mjs?v=study-page';
-import { currentEdition, shiftEdition, withEdition, worksheetDateLabel } from './worksheet-edition.mjs';
+import { dailyMath, dailyQuestionCount, mathTopics } from './subjects/daily-math.mjs?v=calendar-days';
+import { currentEdition, shiftEdition, withEdition, worksheetDateLabel } from './worksheet-edition.mjs?v=calendar-days';
 
 const format = new Intl.NumberFormat('ko-KR');
 
@@ -86,7 +86,8 @@ export function worksheetDesk({ date, navigate, scopes, makeSheets, print }) {
   }
 
   function renderSheet() {
-    status.textContent = editions.every((edition) => edition === editions[0]) ? `${editions[0] + 1}회차` : '단원별 회차';
+    const set = editions.every((edition) => edition === editions[0]) ? `문제 세트 ${editions[0] + 1}` : '단원별 문제 세트';
+    status.textContent = `${date.session} · ${set}`;
     previous.hidden = editions.some((edition) => edition === 0);
     preview.replaceChildren(...currentSheets(false, true));
   }
@@ -96,7 +97,7 @@ export function worksheetDesk({ date, navigate, scopes, makeSheets, print }) {
     renderSheet();
   });
   reset.title = '이 날짜의 문제를 새로 만들어요';
-  const previous = action('이전 회차', 'previous-edition', () => {
+  const previous = action('이전 문제 세트', 'previous-edition', () => {
     editions = scopes.map((scope) => shiftEdition(scope, date, -1));
     renderSheet();
     if (previous.hidden) reset.focus();

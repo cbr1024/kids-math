@@ -1,13 +1,14 @@
-import { dateKey, months, schoolDays, studyDate, today } from './calendar.mjs?v=daily-20261223';
-import { mathWorkspace, solutionDetails, worksheetDesk } from './daily-practice.mjs?v=study-page';
+import { dateKey, holidayCalendarRange, months, schoolDays, studyDate, today } from './calendar.mjs?v=calendar-days';
+import { dateBar, mathWorkspace, solutionDetails, worksheetDesk } from './daily-practice.mjs?v=calendar-days';
+import { supplementalOrder } from './daily-order.mjs';
 import { element } from './dom.mjs';
-import { dailyQuestionCount, mathTopics } from './subjects/daily-math.mjs?v=study-page';
+import { dailyQuestionCount, mathTopics } from './subjects/daily-math.mjs?v=calendar-days';
 import { mathProblems } from './subjects/math.mjs?v=print-20261223';
 import { numberBasicsPage } from './subjects/number-basics.mjs?v=study-page';
 import { koreanProblems } from './subjects/korean.mjs';
 import { englishProblems } from './subjects/english.mjs';
 import { hanjaProblems } from './subjects/hanja.mjs';
-import { currentEdition, shiftEdition, withEdition, worksheetDateLabel } from './worksheet-edition.mjs';
+import { currentEdition, shiftEdition, withEdition, worksheetDateLabel } from './worksheet-edition.mjs?v=calendar-days';
 
 const subjects = [
   { id: 'math', glyph: '＋', title: '수학', description: '수와 계산', generate: mathProblems },
@@ -100,8 +101,31 @@ function mathPage(topic, date, navigate, chooseTopic, showBasics) {
   return section;
 }
 
+function calendarDayPage(subject, date, navigate) {
+  const page = element('section', 'subject-page');
+  const tools = element('div', 'worksheet-desk-tools');
+  tools.append(dateBar(date, navigate));
+  const notice = element('section', date.restDay ? 'calendar-notice rest-day' : 'calendar-notice');
+  if (date.restDay) {
+    const picture = element('img', 'rest-art');
+    picture.src = './assets/rest-day.webp';
+    picture.alt = '강아지는 공을 튕기고 토끼는 바람개비를 들고 놀아요.';
+    picture.width = 960;
+    picture.height = 640;
+    notice.append(element('p', 'rest-reason', date.restDay), element('h2', '', '오늘은 노는 날~'), picture);
+  } else {
+    notice.append(
+      element('h2', '', '공휴일 일정이 아직 없어요'),
+      element('p', '', `${holidayCalendarRange} 날짜를 골라 주세요.`),
+    );
+  }
+  page.append(element('h1', '', subject.title), tools, notice);
+  return page;
+}
+
 function makeSheet(date, subject, answers, { previewing = true, limit } = {}) {
-  const problems = subject.generate(date).slice(0, limit);
+  const generated = subject.generate(date);
+  const problems = limit ? supplementalOrder(generated.slice(0, limit), date, subject.id) : generated;
   const sheet = element('article', answers ? 'sheet answers' : 'sheet');
   sheet.dataset.subject = subject.title;
   sheet.dataset.date = dateKey(date);
@@ -173,7 +197,7 @@ function legacySheet(subject) {
   byId('next').disabled = legacyDate.index === schoolDays.length - 1;
   byId('problem-view').setAttribute('aria-pressed', String(!showAnswers));
   byId('key').setAttribute('aria-pressed', String(showAnswers));
-  byId('legacy-edition').textContent = `${edition + 1}회차`;
+  byId('legacy-edition').textContent = `문제 세트 ${edition + 1}`;
   previous.hidden = edition === 0;
   reset.onclick = () => {
     shiftEdition(subject.id, legacyDate, 1);
@@ -234,6 +258,7 @@ function render() {
   let view;
   if (!subject) view = homePage();
   else if (isLegacy) view = legacySheet(subject);
+  else if (!date.session) view = calendarDayPage(subject, date, navigate);
   else if (subject.id === 'math') view = mathPage(topic, date, navigate, chooseTopic, basics);
   else view = supplementalPage(subject, date, navigate);
 

@@ -34,6 +34,7 @@ async function openPage(viewport, mobile = false) {
     window.printCalls = 0;
     window.print = () => { window.printCalls += 1; };
   });
+  await page.clock.setFixedTime(new Date('2027-02-24T01:00:00Z'));
   const response = await page.goto(worksheetUrl());
   assert.equal(response?.status(), 200);
   await page.locator('#out .sheet').waitFor();

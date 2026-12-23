@@ -1,3 +1,5 @@
+import { randomFor, shuffle } from '../daily-order.mjs';
+
 export const dailyQuestionCount = 15;
 
 export const mathTopics = [
@@ -33,14 +35,6 @@ function operationStory(question, left, right, settings) {
       const [prompt, firstStep] = settings[index](num(left), num(right));
       return { prompt, steps: [firstStep, ...question.steps.slice(1)] };
     },
-  };
-}
-
-function randomFor(seed) {
-  let value = seed >>> 0;
-  return (min, max) => {
-    value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
-    return min + (value >>> 8) % (max - min + 1);
   };
 }
 
@@ -283,6 +277,9 @@ export function dailyMath(topic, date) {
       questions.set(question.prompt, question);
     }
   }
-  return [...questions.values()].slice(0, dailyQuestionCount).map(({ storyVariant, ...question }, index) =>
+  const worksheet = [...questions.values()].slice(0, dailyQuestionCount).map(({ storyVariant, ...question }, index) =>
     index % 3 !== 1 ? question : { ...question, ...storyVariant(Math.floor(index / 3)), story: true });
+  const calculations = shuffle(worksheet.filter(({ story }) => !story), random);
+  const stories = shuffle(worksheet.filter(({ story }) => story), random);
+  return stories.flatMap((story, index) => shuffle([calculations[index * 2], calculations[index * 2 + 1], story], random));
 }
