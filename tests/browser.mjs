@@ -9,12 +9,20 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const url = process.env.KIDS_MATH_URL ?? 'http://127.0.0.1:8278/';
 const evidence = process.env.KIDS_MATH_EVIDENCE_DIR;
 const basicsEvidence = process.env.KIDS_MATH_BASICS_EVIDENCE_DIR ?? evidence;
+const subjectIds = { 국어: 'korean', 영어: 'english', 한문: 'hanja', 수학: 'math' };
 const browser = await chromium.launch({
   executablePath: process.env.BRAVE_EXECUTABLE ?? '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser',
   headless: true,
 });
 
 const failures = [];
+
+function worksheetUrl(subject = '수학') {
+  const target = new URL(url);
+  target.searchParams.set('subject', subjectIds[subject]);
+  target.searchParams.set('view', 'worksheets');
+  return target.href;
+}
 
 async function openPage(viewport, mobile = false) {
   const page = await browser.newPage({ viewport, hasTouch: mobile, isMobile: mobile });
@@ -26,7 +34,7 @@ async function openPage(viewport, mobile = false) {
     window.printCalls = 0;
     window.print = () => { window.printCalls += 1; };
   });
-  const response = await page.goto(url);
+  const response = await page.goto(worksheetUrl());
   assert.equal(response?.status(), 200);
   await page.locator('#out .sheet').waitFor();
   await page.evaluate(() => document.fonts.ready);
@@ -84,7 +92,8 @@ async function verifyPrint(page, { button, count, subject, mode, image, singlePa
 }
 
 async function verifyNumberBasics(mobile, desktop) {
-  const basics = mobile.getByRole('button', { name: '수의 기초', exact: true });
+  await mobile.getByRole('link', { name: '수학 단원', exact: true }).click();
+  const basics = mobile.getByRole('link', { name: '수의 기초 복습', exact: true });
   assert.equal(await basics.count(), 1, '수학에서 수의 기초로 들어갈 수 있어야 합니다.');
   await basics.click();
   assert.equal(await mobile.locator('#number-basics h2').textContent(), '수의 기초');
@@ -122,7 +131,8 @@ async function verifyNumberBasics(mobile, desktop) {
   assert.match(await answer('add-105-12', '1,1,7'), /숫자를 써/u);
   assert.match(await answer('add-105-12', '117'), /정답!/);
 
-  await mobile.getByRole('button', { name: '날짜별 학습지', exact: true }).click();
+  await mobile.getByRole('link', { name: '수학 단원', exact: true }).click();
+  await mobile.getByRole('link', { name: '30문제 인쇄 학습지', exact: true }).click();
   assert.equal(await mobile.locator('#out h2').textContent(), '수학 문제지');
   assert.equal(await mobile.locator('#out li').count(), 30);
 
@@ -178,7 +188,9 @@ try {
   assert.equal(await mobile.locator('#next').isDisabled(), true);
 
   for (const subject of ['국어', '영어', '한문', '수학']) {
-    await mobile.locator(`[data-sub="${subject}"]`).click();
+    await mobile.goto(worksheetUrl(subject));
+    await mobile.locator('#month').selectOption('2');
+    await mobile.locator('#day').selectOption('40');
     assert.equal(await mobile.locator('#day option:checked').textContent(), '2월 26일 (금)');
     assert.equal(await mobile.locator('#out h2').textContent(), `${subject} 문제지`);
     assert.equal(await mobile.locator('#out li').count(), 30);
@@ -202,7 +214,8 @@ try {
   await mobile.locator('#problem-view').click();
   await verifyPrint(mobile, { button: '#print', count: 1, subject: '수학', mode: '문제지' });
   for (const subject of ['국어', '영어', '한문']) {
-    await desktop.locator(`[data-sub="${subject}"]`).click();
+    await desktop.goto(worksheetUrl(subject));
+    await desktop.locator('#month').selectOption('2');
     await verifyPrint(desktop, { button: '#print', count: 1, subject, mode: '문제지', singlePage: subject !== '국어' });
     await desktop.locator('#key').click();
     await verifyPrint(desktop, { button: '#print', count: 1, subject, mode: '정답·해설' });

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KM-03 · 일일 학습 검증</title>
+<style>
+  body { margin: 2rem auto; padding: 0 1rem; max-width: 58rem; font: 1rem/1.65 system-ui, sans-serif; color: #192b40; }
+  a { color: #2852a2; }
+  .screens { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem; }
+  figure { margin: .6rem 0; max-width: 100%; }
+  figcaption { margin-bottom: .35rem; font-weight: 700; }
+  img { display: block; max-width: 100%; height: auto; border: 1px solid #d8e0e9; }
+</style>
+<main>
+  <p><a href="../">과목 선택 열기</a> · <a href="daily-study-TASK.html">작업 정의</a></p>
+  <h1>과목 선택과 매일 연습 검증</h1>
+  <p>2026년 12월 23일 13:57 KST · Brave 헤드리스 Playwright · 모바일 390×844 및 인쇄 회귀용 데스크톱 1180×900</p>
+  <ul>
+    <li>모바일 과목 화면을 통해 수학과 보충 과목 3종을 열었습니다. 수학의 네 단원에 문제 8개씩을 확인했습니다.</li>
+    <li>토요일 2월 27일과 일요일 2월 28일의 문제가 서로 다릅니다. 달력 입력으로 3월 1일을 열고, 오늘 버튼으로 돌아왔습니다.</li>
+    <li>더하기 정답을 입력하고 새로고침한 뒤 완료 개수가 유지됐습니다. 날짜를 바꿨을 때 새 진도가 표시됐고 해당 날짜로 돌아가자 이전 기록이 복원됐습니다.</li>
+    <li>더하기와 빼기의 문제 바로 밑에서 단계별 풀이를 열었습니다. 국어·영어·한문 일일 학습지에서도 각 문제 밑에 풀이가 표시됩니다.</li>
+    <li>수학 4단원 × 365일 × 8문제, 총 11,680문항의 정답을 검산했습니다. 기존 수학 1,230문항, 월별 인쇄와 수의 기초 오답 안내도 재검증했습니다.</li>
+  </ul>
+  <p>기준 버전 bb780aa에서 첫 화면 과목 선택이 없는 상태를 먼저 확인했습니다. 검산 중 발견한 8월 24일 수의 이해 문항 중복을 수정한 뒤 연간 검사와 브라우저 시험을 통과했습니다.</p>
+  <div class="screens">
+    <figure>
+      <figcaption>첫 화면 과목 선택</figcaption>
+      <img src="evidence/daily/daily-home.jpg" width="390" height="844" alt="수학, 국어, 영어, 한문의 네 과목 카드">
+    </figure>
+    <figure>
+      <figcaption>수학 단원 선택</figcaption>
+      <img src="evidence/daily/daily-math-menu.jpg" width="390" height="844" alt="수의 이해, 자리 이해, 더하기, 빼기 단원 메뉴">
+    </figure>
+    <figure>
+      <figcaption>더하기 문제 바로 아래 풀이</figcaption>
+      <img src="evidence/daily/daily-solution.jpg" alt="사탕을 하나씩 더 세는 순서로 3 더하기 7을 설명하는 화면">
+    </figure>
+    <figure>
+      <figcaption>빼기 문제의 10개 묶음 풀이</figcaption>
+      <img src="evidence/daily/daily-subtraction.jpg" alt="백에서 십으로, 십에서 일로 묶음을 풀어 빼는 단계별 화면">
+    </figure>
+  </div>
+</main>
+</html>

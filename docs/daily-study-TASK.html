@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KM-03 · 과목 선택과 매일 연습</title>
+<style>
+  body { margin: 2rem auto; padding: 0 1rem; max-width: 54rem; font: 1rem/1.65 system-ui, sans-serif; color: #192b40; }
+  th, td { padding: .5rem; text-align: left; border-bottom: 1px solid #d8e0e9; }
+  table { width: 100%; border-collapse: collapse; }
+  a { color: #2852a2; }
+</style>
+<main>
+  <p><a href="../">매일 공부 열기</a> · <a href="TASK.html">인쇄 학습지 작업</a></p>
+  <h1>KM-03 · 과목 선택과 매일 연습</h1>
+  <p>Kids Math · 지시 v1 · 선행 KM-01, KM-02</p>
+  <section id="definition">
+    <h2>지시</h2>
+    <p>첫 화면에서 과목을 선택하고, 수학에서는 수의 이해·자리 이해·더하기·빼기 중 한 단원을 엽니다. 주말을 포함해 날짜에 맞는 문제를 풀고 문제 바로 아래에서 풀이를 확인합니다.</p>
+    <table id="feature-acceptance">
+      <thead><tr><th>기능</th><th>인수 기준</th><th>시험</th></tr></thead>
+      <tbody>
+        <tr><td>KM-03-A</td><td>첫 화면에서 수학·국어·영어·한문을 각각 열고 전체 과목으로 돌아옵니다.</td><td>TC-1 · 모바일 화면 실제 탐색</td></tr>
+        <tr><td>KM-03-B</td><td>수학 단원마다 하루 8문제를 제공하며, 같은 날짜에는 같은 문제가 다시 열립니다.</td><td>TC-2 · 365일 전수 검산, 주말과 월 경계 이동</td></tr>
+        <tr><td>KM-03-C</td><td>문제 바로 아래 풀이를 열 수 있습니다. 수를 세는 순서, 맞춘 자리, 10개 묶음을 옮기는 단계를 설명합니다.</td><td>TC-3 · 더하기와 받아내림 화면 확인</td></tr>
+        <tr><td>KM-03-D</td><td>날짜와 단원별로 맞힌 문제가 기기에 저장됩니다. 기존 수의 기초와 30문제 인쇄 학습지에 접근할 수 있습니다.</td><td>TC-4 · 새로고침, 날짜 왕복, A4 인쇄 회귀</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section id="results">
+    <h2>수행 결과</h2>
+    <p>과목 홈, 수학 단원 메뉴, 날짜 입력과 이전·오늘·다음 버튼, 문제별 풀이와 수학 완료 기록을 연결했습니다. 연간 검산에서 확인한 8월 24일의 중복 앞 수 문항은 난이도별 숫자 범위를 나눠 수정했습니다.</p>
+    <p><a href="daily-study-tests.html">브라우저 검증과 화면 캡처</a></p>
+  </section>
+</main>
+</html>

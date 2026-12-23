@@ -3,31 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="2027년 1~2월 초등 수학 복습과 예습을 위한 날짜별 30문제, 정답과 해설, A4 학습지입니다.">
-  <title>매일 공부 30문제 · 2027</title>
-  <link rel="stylesheet" href="./styles.css?v=number-basics">
-  <script type="module" src="./app.mjs?v=number-basics"></script>
+  <meta name="description" content="수학, 국어, 영어, 한문을 매일 연습하고 문제 바로 아래에서 쉬운 풀이를 볼 수 있습니다.">
+  <title>매일 공부</title>
+  <link rel="stylesheet" href="./styles.css?v=daily-20261223">
+  <script type="module" src="./app.mjs?v=daily-20261223"></script>
 </head>
 <body>
   <header class="masthead">
-    <h1>매일 공부 30문제</h1>
-    <p>2027년 1학년 복습 · 2학년 준비</p>
+    <a id="home-link" href="./" aria-label="전체 과목">매일 공부</a>
+    <a id="subject-back" class="subject-back" hidden></a>
   </header>
-  <nav class="controls" aria-label="학습지 선택">
-    <div class="subjects" role="group" aria-label="과목">
-      <button type="button" data-sub="수학" aria-pressed="true">수학<small>수와 연산</small></button>
-      <button type="button" data-sub="국어" aria-pressed="false">국어<small>읽기와 이해</small></button>
-      <button type="button" data-sub="영어" aria-pressed="false">영어<small>보충 학습</small></button>
-      <button type="button" data-sub="한문" aria-pressed="false">한문<small>보충 학습</small></button>
-    </div>
-    <div class="math-topics" id="math-topics" role="group" aria-label="수학 학습">
-      <button id="math-daily" type="button" aria-pressed="true">날짜별 학습지</button>
-      <button id="math-basics" type="button" aria-pressed="false">수의 기초</button>
-    </div>
+  <nav class="controls" id="legacy-controls" aria-label="인쇄 학습지 선택" hidden>
     <div class="worksheet-tools" id="worksheet-tools">
       <div class="toolbar">
         <label for="month">학습 월<select id="month"></select></label>
-        <label for="day">학습 날짜<select id="day"></select></label>
+        <label for="day">학습지 날짜<select id="day"></select></label>
         <div class="date-nav">
           <button id="prev" type="button">이전 날짜</button>
           <button id="next" type="button">다음 날짜</button>
@@ -45,8 +35,8 @@
       </div>
     </div>
   </nav>
-  <main id="out" aria-label="선택한 학습지">
-    <noscript>학습지를 보려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+  <main id="out">
+    <noscript>공부를 시작하려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
   </main>
   <div id="print-output"></div>
 </body>
