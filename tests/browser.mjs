@@ -92,10 +92,9 @@ async function verifyPrint(page, { button, count, subject, mode, image, singlePa
 }
 
 async function verifyNumberBasics(mobile, desktop) {
-  await mobile.getByRole('link', { name: '수학 단원', exact: true }).click();
-  const basics = mobile.getByRole('link', { name: '수의 기초 복습', exact: true });
-  assert.equal(await basics.count(), 1, '수학에서 수의 기초로 들어갈 수 있어야 합니다.');
-  await basics.click();
+  await mobile.getByRole('navigation', { name: '과목 바로가기' }).getByRole('link', { name: '수학', exact: true }).click();
+  await mobile.getByRole('group', { name: '수학 단원' }).getByRole('button', { name: '자리 이해' }).click();
+  await mobile.getByText('자리표와 수의 기초 복습', { exact: true }).click();
   assert.equal(await mobile.locator('#number-basics h2').textContent(), '수의 기초');
   assert.deepEqual(await mobile.locator('.place-table:visible thead th').allTextContents(), ['수', '천', '백', '십', '일']);
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth), 390);
@@ -127,8 +126,7 @@ async function verifyNumberBasics(mobile, desktop) {
   assert.match(await explanation('add-109-11'), /정답 120/);
   assert.match(await explanation('add-105-12'), /정답 117/);
 
-  await mobile.getByRole('link', { name: '수학 단원', exact: true }).click();
-  await mobile.getByRole('link', { name: '30문제 인쇄 학습지', exact: true }).click();
+  await mobile.goto(worksheetUrl());
   assert.equal(await mobile.locator('#out h2').textContent(), '수학 문제지');
   assert.equal(await mobile.locator('#out li').count(), 30);
 

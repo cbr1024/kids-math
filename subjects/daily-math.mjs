@@ -16,6 +16,26 @@ function problem(prompt, answer, ...steps) {
   return { prompt, answer, steps };
 }
 
+function withStory(question, prompt, firstStep) {
+  return {
+    ...question,
+    storyVariant: () => ({
+      prompt,
+      steps: firstStep ? [firstStep, ...question.steps.slice(1)] : question.steps,
+    }),
+  };
+}
+
+function operationStory(question, left, right, settings) {
+  return {
+    ...question,
+    storyVariant: (index) => {
+      const [prompt, firstStep] = settings[index](num(left), num(right));
+      return { prompt, steps: [firstStep, ...question.steps.slice(1)] };
+    },
+  };
+}
+
 function randomFor(seed) {
   let value = seed >>> 0;
   return (min, max) => {
@@ -32,7 +52,11 @@ function following(value) {
     position += 1;
   }
   steps.push(`${names[position]}의 자리에서 ${digit(value, position)}에 1을 더해요. 다음 수는 ${num(value + 1)}입니다.`);
-  return problem(`${num(value)} 바로 다음 수는?`, value + 1, ...steps);
+  return withStory(
+    problem(`${num(value)} 바로 다음 수는?`, value + 1, ...steps),
+    `책을 ${num(value)}쪽까지 읽었어요. 바로 다음 쪽은 몇 쪽일까요?`,
+    '책장을 한 장 넘기면 쪽 번호가 1만큼 커져요. 일의 자리부터 1을 더해요.',
+  );
 }
 
 function previous(value) {
@@ -42,18 +66,25 @@ function previous(value) {
   } else {
     steps.push(`일의 자리 ${value % 10}에서 1을 뺀 값은 ${value % 10 - 1}입니다. 왼쪽 자리는 그대로 써요.`);
   }
-  return problem(`${num(value)} 바로 앞 수는?`, value - 1, ...steps);
+  return withStory(
+    problem(`${num(value)} 바로 앞 수는?`, value - 1, ...steps),
+    `지우는 ${num(value)}번 사물함을 써요. 바로 앞 사물함 번호는?`,
+    '앞 번호를 찾으려면 지금 번호에서 1만큼 거꾸로 가요.',
+  );
 }
 
 function compare(left, right, larger) {
   let position = 3;
   while (digit(left, position) === digit(right, position)) position -= 1;
   const answer = larger ? Math.max(left, right) : Math.min(left, right);
-  return problem(
-    `${num(left)}와 ${num(right)} 중 ${larger ? '큰' : '작은'} 수는?`,
-    answer,
-    '왼쪽에서 같은 자리를 차례로 비교해요. 숫자가 처음 달라지는 자리에서 정해져요.',
-    `${names[position]}의 자리 숫자는 각각 ${digit(left, position)}, ${digit(right, position)}입니다. 이 자리에서 ${larger ? '더 큰' : '더 작은'} 숫자가 있는 수는 ${num(answer)}입니다.`,
+  return withStory(
+    problem(
+      `${num(left)}와 ${num(right)} 중 ${larger ? '큰' : '작은'} 수는?`,
+      answer,
+      '왼쪽에서 같은 자리를 차례로 비교해요. 숫자가 처음 달라지는 자리에서 정해져요.',
+      `${names[position]}의 자리 숫자는 각각 ${digit(left, position)}, ${digit(right, position)}입니다. 이 자리에서 ${larger ? '더 큰' : '더 작은'} 숫자가 있는 수는 ${num(answer)}입니다.`,
+    ),
+    `책장에 각각 ${num(left)}권과 ${num(right)}권이 있어요. ${larger ? '더 많은' : '더 적은'} 쪽은 몇 권일까요?`,
   );
 }
 
@@ -69,9 +100,12 @@ function numbers(random) {
     previous(10 * random(2, 24)),
     compare(left, right, true),
     compare(right + 4, left, false),
-    problem(`${start}, ${start + step}, ${start + 2 * step}, □. 빈칸에 들어갈 수는?`, start + 3 * step,
-      `${start}에서 ${start + step}까지 ${step}만큼 커졌어요. 그다음에도 똑같이 ${step}만큼 커져요.`,
-      `마지막에 보이는 ${start + 2 * step}에서 ${step}만큼 더 세면 답은 ${start + 3 * step}입니다.`),
+    withStory(
+      problem(`${start}, ${start + step}, ${start + 2 * step}, □. 빈칸에 들어갈 수는?`, start + 3 * step,
+        `${start}에서 ${start + step}까지 ${step}만큼 커졌어요. 그다음에도 똑같이 ${step}만큼 커져요.`,
+        `마지막에 보이는 ${start + 2 * step}에서 ${step}만큼 더 세면 답은 ${start + 3 * step}입니다.`),
+      `콩 봉지에 ${start}개, ${start + step}개, ${start + 2 * step}개가 들어 있어요. 같은 규칙이라면 다음 봉지에는 몇 개가 들어 있을까요?`,
+    ),
     following(random(1, 9) * 100 + 99),
   ];
 }
@@ -79,12 +113,16 @@ function numbers(random) {
 function placeQuestion(value, position, askValue = false) {
   const number = digit(value, position);
   const amount = number * 10 ** position;
-  return problem(
-    `${num(value)}에서 ${names[position]}의 자리 ${askValue ? `숫자 ${number}는 얼마를 뜻하나요?` : '숫자는?'}`,
-    askValue ? amount : number,
-    `오른쪽부터 ${names.slice(0, position + 1).join(' → ')} 순서로 자리를 찾아요.`,
-    askValue ? `${num(10 ** position)}개씩 묶은 것이 ${number}묶음이에요. 모두 ${num(amount)}입니다.`
-      : `${names[position]}의 자리에서 볼 수 있는 숫자는 ${number}입니다.`,
+  const question = `${names[position]}의 자리 ${askValue ? `숫자 ${number}는 얼마를 뜻하나요?` : '숫자는?'}`;
+  return withStory(
+    problem(
+      `${num(value)}에서 ${question}`,
+      askValue ? amount : number,
+      `오른쪽부터 ${names.slice(0, position + 1).join(' → ')} 순서로 자리를 찾아요.`,
+      askValue ? `${num(10 ** position)}개씩 묶은 것이 ${number}묶음이에요. 모두 ${num(amount)}입니다.`
+        : `${names[position]}의 자리에서 볼 수 있는 숫자는 ${number}입니다.`,
+    ),
+    askValue ? `도서관에 책이 ${num(value)}권 있어요. ${question}` : `물건 상자에 ${num(value)}번이 적혀 있어요. ${question}`,
   );
 }
 
@@ -101,9 +139,12 @@ function places(random) {
     placeQuestion(value, 3),
     placeQuestion(thousands * 1000 + tens * 10 + ones, 2),
     placeQuestion(value, 2, true),
-    problem(`천 ${thousands}묶음, 백 ${hundreds}묶음, 십 0묶음, 일 ${ones}개를 합치면?`, value - tens * 10,
-      '왼쪽부터 천, 백, 십, 일 순서로 한 칸씩 써요.',
-      `십 묶음이 없어도 그 칸에 0을 써요. 자리를 붙여 쓴 수는 ${num(value - tens * 10)}입니다.`),
+    withStory(
+      problem(`천 ${thousands}묶음, 백 ${hundreds}묶음, 십 0묶음, 일 ${ones}개를 합치면?`, value - tens * 10,
+        '왼쪽부터 천, 백, 십, 일 순서로 한 칸씩 써요.',
+        `십 묶음이 없어도 그 칸에 0을 써요. 자리를 붙여 쓴 수는 ${num(value - tens * 10)}입니다.`),
+      `스티커는 천 ${thousands}묶음, 백 ${hundreds}묶음, 십 0묶음, 낱장 ${ones}개예요. 모두 몇 장일까요?`,
+    ),
     placeQuestion(value, 1, true),
   ];
 }
@@ -158,6 +199,52 @@ function subtractionQuestion(left, right) {
   return problem(`${num(left)} - ${num(right)} = ?`, left - right, ...steps, `남은 수는 ${num(left - right)}입니다.`);
 }
 
+const additionSettings = [
+  (a, b) => [
+    `문구점에 연필이 ${a}자루 있어요. 새 연필을 ${b}자루 들여왔어요. 모두 몇 자루일까요?`,
+    `처음에 있던 연필과 새로 온 연필을 합쳐요. ${a} + ${b}입니다.`,
+  ],
+  (a, b) => [
+    `도서관에 그림책 ${a}권과 동화책 ${b}권이 있어요. 책은 모두 몇 권일까요?`,
+    `그림책과 동화책을 각각 센 수를 더하면 전체 책 수가 나와요. ${a} + ${b}입니다.`,
+  ],
+  (a, b) => [
+    `운동장에서 빈 병 ${a}개를 모았어요. 교실에서도 ${b}개를 모았어요. 모두 몇 개일까요?`,
+    `두 곳에서 모은 병을 한데 모으면 ${a} + ${b}로 셀 수 있어요.`,
+  ],
+  (a, b) => [
+    `박물관에 오전에는 ${a}명, 오후에는 ${b}명이 왔어요. 하루 동안 몇 명이 왔나요?`,
+    `하루에 온 사람을 구하려면 오전과 오후의 사람 수를 더해요. ${a} + ${b}입니다.`,
+  ],
+  (a, b) => [
+    `파란 스티커는 ${a}장이에요. 노란 스티커는 파란 것보다 ${b}장 더 많아요. 노란 것은 몇 장일까요?`,
+    `노란 스티커는 파란 스티커만큼 있고도 더 남아요. 파란 수에 ${b}를 더해요.`,
+  ],
+];
+
+const subtractionSettings = [
+  (a, b) => [
+    `책장에 책이 ${a}권 있어요. 아이들이 ${b}권을 빌려 갔어요. 몇 권이 남았나요?`,
+    `처음 책에서 빌려 간 책을 빼요. ${a} - ${b}입니다.`,
+  ],
+  (a, b) => [
+    `종이별을 ${a}개 만들었어요. 전시판에 ${b}개를 붙였어요. 아직 붙이지 않은 별은 몇 개일까요?`,
+    `전체 종이별에서 전시판에 붙인 것을 빼면 아직 남은 수가 나와요. ${a} - ${b}입니다.`,
+  ],
+  (a, b) => [
+    `빵집에서 빵을 ${a}개 구웠어요. ${b}개를 팔았어요. 남은 빵은 몇 개일까요?`,
+    `진열대에서 팔린 빵이 빠져나갔어요. 처음 수에서 팔린 수를 빼요.`,
+  ],
+  (a, b) => [
+    `한 학교에서 ${a}명, 다른 학교에서 ${b}명이 전시에 갔어요. 몇 명 차이인가요?`,
+    `두 수의 차이는 큰 수에서 작은 수를 빼서 구해요. ${a} - ${b}입니다.`,
+  ],
+  (a, b) => [
+    `스티커 ${a}장이 필요해요. 지금 ${b}장이 있어요. 몇 장이 더 필요할까요?`,
+    `필요한 수에서 지금 가진 수를 빼면 모자라는 양을 알 수 있어요. ${a} - ${b}입니다.`,
+  ],
+];
+
 function addition(random) {
   return [
     [random(2, 7), random(1, 8)],
@@ -168,7 +255,7 @@ function addition(random) {
     [random(151, 382), random(124, 367)],
     [random(1, 9) * 100 - 1, 1],
     [random(2, 7) * 100 + 9, 11],
-  ].map(([left, right]) => additionQuestion(left, right));
+  ].map(([left, right]) => operationStory(additionQuestion(left, right), left, right, additionSettings));
 }
 
 function subtraction(random) {
@@ -181,7 +268,7 @@ function subtraction(random) {
     [random(223, 482), random(112, 211)],
     [random(1, 9) * 100, 1],
     [random(2, 7) * 100 + 2, 15],
-  ].map(([left, right]) => subtractionQuestion(left, right));
+  ].map(([left, right]) => operationStory(subtractionQuestion(left, right), left, right, subtractionSettings));
 }
 
 const generators = { numbers, places, addition, subtraction };
@@ -196,5 +283,6 @@ export function dailyMath(topic, date) {
       questions.set(question.prompt, question);
     }
   }
-  return [...questions.values()].slice(0, dailyQuestionCount);
+  return [...questions.values()].slice(0, dailyQuestionCount).map(({ storyVariant, ...question }, index) =>
+    index % 3 !== 1 ? question : { ...question, ...storyVariant(Math.floor(index / 3)), story: true });
 }

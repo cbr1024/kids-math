@@ -28,23 +28,37 @@ try {
   const cards = page.getByRole('navigation', { name: '과목 선택' });
   assert.equal(await cards.count(), 1, '첫 화면에 과목 선택 메뉴가 있어야 합니다.');
   assert.equal(await cards.getByRole('link').count(), 4);
+  await page.locator('.hero-art').evaluate((image) => image.decode());
+  assert.ok(await page.locator('.hero-art').evaluate((image) => image.naturalWidth > 0));
   if (evidence) await page.screenshot({ path: join(evidence, 'daily-home.jpg'), quality: 85 });
   await cards.getByRole('link', { name: /^수학/u }).click();
-  assert.deepEqual(await page.getByRole('navigation', { name: '수학 단원' }).locator('strong').allTextContents(),
-    ['수의 이해', '자리 이해', '더하기', '빼기']);
+  const unitTabs = page.getByRole('group', { name: '수학 단원' });
+  assert.deepEqual(await unitTabs.getByRole('button').allTextContents(), ['전체', '수의 이해', '자리 이해', '더하기', '빼기']);
+  assert.equal(await page.locator('.math-overview > .unit-preview').count(), 4);
   if (evidence) await page.screenshot({ path: join(evidence, 'daily-math-menu.jpg'), quality: 85 });
+  await page.evaluate(() => { window.studyPageMarker = true; });
+  await page.locator('.unit-preview summary').first().click();
+  await page.locator('.unit-preview[open] .daily-question').first().waitFor();
+  assert.equal(await page.locator('.unit-preview[open] .daily-question').count(), 15);
 
-  await page.getByRole('link', { name: /^더하기/u }).click();
+  await unitTabs.getByRole('button', { name: '더하기', exact: true }).click();
+  assert.equal(await page.evaluate(() => window.studyPageMarker), true);
+  assert.equal(await page.getByRole('heading', { name: '수학', exact: true }).count(), 1);
   const questions = page.locator('.daily-questions > li');
   const first = questions.first();
   assert.equal(await questions.count(), 15);
+  assert.equal(await page.locator('.story-item').count(), 5);
   assert.equal(await page.getByLabel('학습 날짜').inputValue(), '2027-02-27');
   const originalPrompts = await page.locator('.daily-question').allTextContents();
   assert.equal(await questions.locator('input, textarea, form').count(), 0, '학습지는 손으로 풀이할 수 있게 표시합니다.');
   await first.getByText('풀이 보기', { exact: true }).click();
   assert.equal(await first.locator('details ol li').count() >= 2, true);
   assert.match(await first.locator('details').textContent(), /정답/u);
-  if (evidence) await first.screenshot({ path: join(evidence, 'daily-solution.jpg'), quality: 85 });
+  const story = page.locator('.story-item').first();
+  assert.match(await story.locator('.daily-question').textContent(), /문구점.*연필/u);
+  await story.getByText('풀이 보기', { exact: true }).click();
+  assert.match(await story.locator('details[open]').textContent(), /처음에 있던 연필과 새로 온 연필을 합쳐요/u);
+  if (evidence) await story.screenshot({ path: join(evidence, 'daily-solution.jpg'), quality: 85 });
   await page.getByRole('button', { name: '문제 초기화', exact: true }).click();
   assert.match(await page.locator('#worksheet-edition').textContent(), /2회차/u);
   const secondPrompts = await page.locator('.daily-question').allTextContents();
@@ -107,10 +121,11 @@ try {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
 
   for (const title of ['수의 이해', '자리 이해', '빼기']) {
-    await page.getByRole('link', { name: '수학 단원', exact: true }).click();
-    await page.getByRole('link', { name: new RegExp(`^${title}`, 'u') }).click();
-    assert.equal(await page.getByRole('heading', { name: title, exact: true }).count(), 1);
+    await unitTabs.getByRole('button', { name: title, exact: true }).click();
+    assert.equal(await unitTabs.getByRole('button', { name: title, exact: true }).getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.getByRole('heading', { name: '수학', exact: true }).count(), 1);
     assert.equal(await questions.count(), 15);
+    assert.equal(await page.locator('.story-item').count(), 5);
     assert.match(await page.locator('#worksheet-edition').textContent(), /1회차/u);
     await questions.last().getByText('풀이 보기', { exact: true }).click();
     const explanation = await questions.last().locator('details[open]').textContent();
@@ -128,7 +143,7 @@ try {
     await page.evaluate(() => dispatchEvent(new Event('afterprint')));
   }
 
-  await page.getByRole('link', { name: '수학 단원', exact: true }).click();
+  await unitTabs.getByRole('button', { name: '전체', exact: true }).click();
   await page.getByLabel('학습 날짜').fill('2027-02-27');
   const units = ['수의 이해', '자리 이해', '더하기', '빼기'];
   const editions = ['1', '1', '2', '1'];
@@ -160,13 +175,23 @@ try {
   assert.match(keysInfo, /^Pages:\s+8$/m);
   assert.equal([...keysText.matchAll(/정답\s+\d/gu)].length, 60);
   await page.evaluate(() => dispatchEvent(new Event('afterprint')));
-  if (printEvidence) await page.locator('.math-print-pack').screenshot({
+  if (printEvidence) await page.locator('.subject-page').screenshot({
     path: join(printEvidence, 'math-print-pack.jpg'), quality: 85,
   });
+  await page.getByRole('button', { name: '문제 초기화', exact: true }).click();
+  await page.getByRole('button', { name: '4단원 문제지 인쇄', exact: true }).click();
+  assert.deepEqual(await bundle.evaluateAll((sheets) => sheets.map((sheet) => sheet.dataset.edition)), ['2', '2', '3', '2']);
+  await page.evaluate(() => dispatchEvent(new Event('afterprint')));
+  await page.getByRole('button', { name: '이전 회차', exact: true }).click();
+  await page.getByRole('button', { name: '4단원 문제지 인쇄', exact: true }).click();
+  assert.deepEqual(await bundle.locator('.daily-question').allTextContents(), bundlePrompts);
+  await page.evaluate(() => dispatchEvent(new Event('afterprint')));
+  await page.setViewportSize({ width: 320, height: 700 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+  await page.setViewportSize({ width: 390, height: 844 });
 
   for (const title of ['국어', '영어', '한문']) {
-    await page.getByRole('link', { name: '전체 과목', exact: true }).click();
-    await cards.getByRole('link', { name: new RegExp(`^${title}`, 'u') }).click();
+    await page.getByRole('navigation', { name: '과목 바로가기' }).getByRole('link', { name: title, exact: true }).click();
     assert.equal(await page.getByRole('heading', { name: title, exact: true }).count(), 1);
     assert.equal(await page.getByLabel('학습 날짜').inputValue(), '2027-02-27');
     assert.equal(await page.locator('.question-list > li').count(), 15);
@@ -215,7 +240,7 @@ try {
   assert.deepEqual(await archivePrompts.allTextContents(), resetArchive);
 
   assert.deepEqual(errors, []);
-  console.log('과목별 15문제 · 수학 4단원 60문제 묶음 PDF 4장 · 같은 회차 정답·풀이 8장 · 날짜별 초기화 및 회차 복원 확인');
+  console.log('과목별 한 화면 · 페이지 이동 없는 수학 단원 전환 · 단원당 이야기 문제 5개 · 60문제 묶음 인쇄와 회차 복원 확인');
 } finally {
   await browser.close();
 }

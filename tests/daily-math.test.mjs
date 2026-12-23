@@ -11,8 +11,8 @@ function verifyAnswer(topic, { prompt, answer }) {
   if (topic === 'numbers') {
     if (prompt.includes('바로 다음')) return assert.equal(answer, a + 1, prompt);
     if (prompt.includes('바로 앞')) return assert.equal(answer, a - 1, prompt);
-    if (prompt.includes('큰 수')) return assert.equal(answer, Math.max(a, b), prompt);
-    if (prompt.includes('작은 수')) return assert.equal(answer, Math.min(a, b), prompt);
+    if (/큰 수|더 많은/u.test(prompt)) return assert.equal(answer, Math.max(a, b), prompt);
+    if (/작은 수|더 적은/u.test(prompt)) return assert.equal(answer, Math.min(a, b), prompt);
     return assert.equal(answer, c + b - a, prompt);
   }
   if (prompt.includes('묶음')) return assert.equal(answer, a * 1000 + b * 100 + c * 10 + d, prompt);
@@ -38,6 +38,7 @@ test('365일 × 수학 단원 4종 × 15문제의 정답과 풀이를 검산합�
     for (const { id } of mathTopics) {
       const questions = dailyMath(id, date);
       assert.equal(questions.length, 15);
+      assert.equal(questions.filter(({ story }) => story).length, 5, `${dateKey(date)} · ${id} 이야기 문제`);
       assert.equal(new Set(questions.map(({ prompt }) => prompt)).size, 15, `${dateKey(date)} · ${id}`);
       for (const question of questions) {
         verifyAnswer(id, question);

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KM-06 · 한 화면과 이야기 수학 검증</title>
+<style>
+  body { margin: 2rem auto; padding: 0 1rem; max-width: 62rem; color: #182344; font: 1rem/1.65 system-ui, sans-serif; }
+  a { color: #304ed1; }
+  figure { margin: 1rem 0; }
+  figcaption { margin-bottom: .4rem; font-weight: 700; }
+  img { display: block; max-width: 100%; height: auto; border: 1px solid #d6deec; }
+  .examples { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+  @media (max-width: 590px) { .examples { grid-template-columns: 1fr; } }
+</style>
+<main>
+  <p><a href="../?subject=math">수학 화면 열기</a> · <a href="subject-page-TASK.html">벤치마크와 작업 범위</a></p>
+  <h1>과목별 한 화면과 이야기 수학 검증</h1>
+  <p>2026년 12월 23일 · Brave 헤드리스 Playwright · 화면 검증용 날짜 2027년 2월 27일</p>
+  <ul>
+    <li>모바일 320px·390px와 데스크톱 1,220px에서 과목 선택, 날짜와 미리보기, 인쇄를 확인했습니다. 수학 탭을 선택했을 때 새 문서로 이동하지 않는 것을 브라우저에서 확인했습니다.</li>
+    <li>단원당 이야기 문제 5개와 이야기에서 식을 고르는 풀이가 함께 나옵니다. 2027년 365일의 수학을 검산했고, 기준 버전 a32517c의 1·2회차 문항별 정답 43,800개가 같은 순서로 일치했습니다.</li>
+    <li>같은 날짜와 단원별 회차로 수학 문제지 60개 A4 4장과 정답·풀이 A4 8장을 만들었습니다. 전체 날짜 초기화와 이전 회차 복원도 확인했습니다.</li>
+    <li>국어·영어·한문이 각 과목 화면에서 15개 문제와 해당 풀이를 인쇄합니다. 이전 인쇄 학습지와 수의 기초 직접 링크도 재검증했습니다.</li>
+  </ul>
+  <div class="examples">
+    <figure>
+      <figcaption>모바일 첫 화면</figcaption>
+      <img src="evidence/subject-page/daily-home.jpg" width="390" height="844" alt="학습지 표지와 수학, 국어, 영어, 한문 선택 카드">
+    </figure>
+    <figure>
+      <figcaption>수학의 날짜, 단원, 미리보기, 인쇄</figcaption>
+      <img src="evidence/subject-page/daily-math-menu.jpg" width="390" height="844" alt="수학의 네 단원 미리보기와 함께 날짜 및 묶음 인쇄 버튼이 한 화면에 있습니다">
+    </figure>
+  </div>
+  <figure>
+    <figcaption>데스크톱 더하기 학습지</figcaption>
+    <img src="evidence/subject-page/print-desktop.jpg" width="1220" height="880" alt="같은 수학 화면에서 더하기 탭을 열면 계산과 이야기 문제가 섞여 나타납니다">
+  </figure>
+  <div class="examples">
+    <figure>
+      <figcaption>이야기 문제의 단계별 풀이</figcaption>
+      <img src="evidence/subject-page/daily-solution.jpg" alt="문구점에 새로 들어온 연필 이야기와 더하기 풀이">
+    </figure>
+    <figure>
+      <figcaption>이야기 문제를 포함한 A4 문제지</figcaption>
+      <img src="evidence/subject-page/print-questions.png" width="909" height="1287" alt="계산 문제와 짧은 이야기 문제가 섞인 15문항 인쇄본">
+    </figure>
+  </div>
+  <p><a href="evidence/subject-page/math-print-pack.jpg">4단원 묶음 미리보기</a> · <a href="evidence/subject-page/print-workspace.jpg">모바일 단원 미리보기</a> · <a href="evidence/subject-page/daily-subtraction.jpg">빼기 풀이</a> · <a href="evidence/subject-page/print-solutions.png">풀이 인쇄 첫째 장</a> · <a href="evidence/subject-page/print-solutions-2.png">풀이 인쇄 둘째 장</a></p>
+</main>
+</html>

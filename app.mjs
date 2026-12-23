@@ -1,9 +1,9 @@
 import { dateKey, months, schoolDays, studyDate, today } from './calendar.mjs?v=daily-20261223';
-import { mathPrintPack, practicePage, solutionDetails, worksheetDesk } from './daily-practice.mjs?v=15-20261223';
+import { mathWorkspace, solutionDetails, worksheetDesk } from './daily-practice.mjs?v=study-page';
 import { element } from './dom.mjs';
-import { dailyQuestionCount, mathTopics } from './subjects/daily-math.mjs?v=15-20261223';
+import { dailyQuestionCount, mathTopics } from './subjects/daily-math.mjs?v=study-page';
 import { mathProblems } from './subjects/math.mjs?v=print-20261223';
-import { numberBasicsPage } from './subjects/number-basics.mjs?v=print-20261223';
+import { numberBasicsPage } from './subjects/number-basics.mjs?v=study-page';
 import { koreanProblems } from './subjects/korean.mjs';
 import { englishProblems } from './subjects/english.mjs';
 import { hanjaProblems } from './subjects/hanja.mjs';
@@ -20,7 +20,7 @@ const byId = (id) => document.getElementById(id);
 const output = byId('out');
 const printOutput = byId('print-output');
 const homeLink = byId('home-link');
-const subjectBack = byId('subject-back');
+const subjectNav = byId('subject-nav');
 const legacyControls = byId('legacy-controls');
 const legacyMonth = byId('month');
 const legacyDay = byId('day');
@@ -59,7 +59,17 @@ function navigation(title, items, options) {
 function homePage() {
   const section = element('section', 'study-menu study-home');
   const title = element('div', 'study-home-title');
-  title.append(element('h1', '', '오늘은 어떤 학습지를 풀까요?'));
+  const copy = element('div', 'hero-copy');
+  copy.append(
+    element('h1', '', '오늘 풀 학습지를 골라요'),
+    element('p', '', '과목과 날짜를 고르면 문제지와 풀이를 바로 인쇄할 수 있어요.'),
+  );
+  const cover = element('img', 'hero-art');
+  cover.src = './assets/study-desk.webp';
+  cover.alt = '';
+  cover.width = 1080;
+  cover.height = 577;
+  title.append(copy, cover);
   section.append(
     title,
     navigation('과목 선택', subjects, (subject) => ({ subject })),
@@ -67,19 +77,26 @@ function homePage() {
   return section;
 }
 
-function mathMenu(date, navigate) {
-  const section = element('section', 'study-menu');
-  const materials = element('div', 'study-materials');
-  materials.append(
-    link('수의 기초 복습', { unit: 'number-basics' }),
-    link('30문제 인쇄 학습지', { subject: 'math', view: 'worksheets' }),
-  );
-  section.append(
-    element('h1', '', '수학'),
-    navigation('수학 단원', mathTopics, (topic) => ({ subject: 'math', topic, date: dateKey(date) })),
-    mathPrintPack(date, navigate, printArticles),
-    materials,
-  );
+function mathPage(topic, date, navigate, chooseTopic, showBasics) {
+  const section = element('section', 'subject-page');
+  const units = element('div', 'topic-tabs');
+  units.setAttribute('role', 'group');
+  units.setAttribute('aria-label', '수학 단원');
+  for (const { id, title } of [{ id: 'all', title: '전체' }, ...mathTopics]) {
+    const button = element('button', '', title);
+    button.type = 'button';
+    button.id = `topic-${id}`;
+    button.setAttribute('aria-pressed', String((topic?.id ?? 'all') === id));
+    button.addEventListener('click', () => chooseTopic(id));
+    units.append(button);
+  }
+  section.append(element('h1', '', '수학'), units, mathWorkspace(topic, date, navigate, printArticles));
+  if (topic?.id === 'places') {
+    const basics = element('details', 'basics-guide');
+    basics.open = showBasics;
+    basics.append(element('summary', '', '자리표와 수의 기초 복습'), numberBasicsPage(printArticles));
+    section.append(basics);
+  }
   return section;
 }
 
@@ -130,13 +147,12 @@ window.addEventListener('afterprint', () => {
 });
 
 function supplementalPage(subject, date, navigate) {
-  const section = element('section', 'daily-practice');
+  const section = element('section', 'subject-page');
   section.append(
     element('h1', '', subject.title),
     worksheetDesk({
-      date, navigate, scope: subject.id, print: printArticles,
-      makeSheets: (day, answers, previewing) => [makeSheet(day, subject, answers, { previewing, limit: dailyQuestionCount })],
-      archiveLink: link('2027년 1~2월 인쇄 학습지', { subject: subject.id, view: 'worksheets' }, 'worksheet-archive'),
+      date, navigate, scopes: [subject.id], print: printArticles,
+      makeSheets: ([day], answers, previewing) => [makeSheet(day, subject, answers, { previewing, limit: dailyQuestionCount })],
     }),
   );
   return section;
@@ -177,7 +193,7 @@ function render() {
   const params = new URLSearchParams(location.search);
   const basics = params.get('unit') === 'number-basics';
   const subject = subjects.find(({ id }) => id === (basics ? 'math' : params.get('subject')));
-  const topic = subject?.id === 'math' && mathTopics.find(({ id }) => id === params.get('topic'));
+  const topic = subject?.id === 'math' && mathTopics.find(({ id }) => id === (basics ? 'places' : params.get('topic')));
   const isLegacy = Boolean(subject && params.get('view') === 'worksheets' && !basics);
   const date = studyDate(params.get('date')) ?? today();
   const navigate = (target) => {
@@ -190,26 +206,35 @@ function render() {
     render();
     if (focused) byId(focused)?.focus({ preventScroll: true });
   };
+  const chooseTopic = (id) => {
+    if (id === (topic?.id ?? 'all')) return;
+    const options = { subject: 'math', date: dateKey(date) };
+    if (id !== 'all') options.topic = id;
+    history.replaceState(null, '', pageUrl(options));
+    render();
+    byId(`topic-${id}`)?.focus({ preventScroll: true });
+  };
 
   homeLink.href = pageUrl();
-  homeLink.textContent = subject ? '← 전체 과목' : '매일 공부';
-  homeLink.classList.toggle('back-link', Boolean(subject));
+  subjectNav.hidden = !subject;
+  if (subject) {
+    subjectNav.replaceChildren(...subjects.map((entry) => {
+      const entryLink = link(entry.title, { subject: entry.id, date: dateKey(date) });
+      if (entry.id === subject.id) entryLink.setAttribute('aria-current', 'page');
+      return entryLink;
+    }));
+  }
   const stamp = byId('today-stamp');
   const current = today();
   stamp.hidden = Boolean(subject);
   stamp.dateTime = dateKey(current);
   stamp.textContent = `${current.month}월 ${current.day}일 ${current.weekday}요일`;
-  subjectBack.hidden = !(subject?.id === 'math' && (basics || topic || isLegacy));
-  subjectBack.href = pageUrl(topic ? { subject: 'math', date: dateKey(date) } : { subject: 'math' });
-  subjectBack.textContent = '수학 단원';
   legacyControls.hidden = !isLegacy;
 
   let view;
   if (!subject) view = homePage();
-  else if (basics) view = numberBasicsPage(printArticles);
   else if (isLegacy) view = legacySheet(subject);
-  else if (topic) view = practicePage(topic, date, navigate, printArticles);
-  else if (subject.id === 'math') view = mathMenu(date, navigate);
+  else if (subject.id === 'math') view = mathPage(topic, date, navigate, chooseTopic, basics);
   else view = supplementalPage(subject, date, navigate);
 
   document.title = subject ? `${topic?.title ?? (basics ? '수의 기초' : subject.title)} · 매일 공부` : '매일 공부';

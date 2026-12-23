@@ -1,13 +1,14 @@
 import { dateKey, moveDate, studyDate, today } from './calendar.mjs?v=daily-20261223';
 import { element } from './dom.mjs';
-import { dailyMath, dailyQuestionCount, mathTopics } from './subjects/daily-math.mjs?v=15-20261223';
+import { dailyMath, dailyQuestionCount, mathTopics } from './subjects/daily-math.mjs?v=study-page';
 import { currentEdition, shiftEdition, withEdition, worksheetDateLabel } from './worksheet-edition.mjs';
 
 const format = new Intl.NumberFormat('ko-KR');
 
 export function dateBar(date, navigate) {
   const bar = element('div', 'daily-date-bar');
-  const label = element('label', '', '학습 날짜');
+  const label = element('label', 'date-field');
+  label.append(element('span', 'screen-reader', '학습 날짜'));
   const field = element('input');
   field.id = 'daily-date-field';
   field.type = 'date';
@@ -21,20 +22,26 @@ export function dateBar(date, navigate) {
   });
   label.append(field);
 
-  const actions = element('div', 'daily-date-actions');
-  for (const [id, text, target] of [
-    ['daily-previous', '이전 날짜', moveDate(date, -1)],
-    ['daily-today', '오늘', today()],
-    ['daily-next', '다음 날짜', moveDate(date, 1)],
-  ]) {
-    const button = element('button', '', text);
+  function changeDate(id, text, target, direction) {
+    const button = element('button', direction ? 'date-arrow' : 'today-button', direction ? undefined : text);
     button.id = id;
     button.type = 'button';
+    if (direction) {
+      button.setAttribute('aria-label', text);
+      const arrow = element('span', `chevron ${direction}`);
+      arrow.setAttribute('aria-hidden', 'true');
+      button.append(arrow);
+    }
     button.disabled = !target;
     if (target) button.addEventListener('click', () => navigate(target));
-    actions.append(button);
+    return button;
   }
-  bar.append(label, actions);
+  bar.append(
+    changeDate('daily-previous', '이전 날짜', moveDate(date, -1), 'left'),
+    label,
+    changeDate('daily-next', '다음 날짜', moveDate(date, 1), 'right'),
+    changeDate('daily-today', '오늘', today()),
+  );
   return bar;
 }
 
@@ -64,47 +71,47 @@ function action(text, className, run) {
   return button;
 }
 
-export function worksheetDesk({ date, navigate, scope, makeSheets, print, archiveLink }) {
+export function worksheetDesk({ date, navigate, scopes, makeSheets, print }) {
+  const combined = scopes.length > 1;
   const desk = element('div', 'worksheet-desk');
   const tools = element('div', 'worksheet-desk-tools');
-  const setup = element('div', 'worksheet-setup');
   const preview = element('div', 'worksheet-preview');
-  let edition = currentEdition(scope, date);
+  let editions = scopes.map((scope) => currentEdition(scope, date));
   const status = element('p', 'worksheet-edition');
   status.id = 'worksheet-edition';
   status.setAttribute('role', 'status');
 
   function currentSheets(answers, previewing) {
-    return makeSheets(withEdition(date, edition), answers, previewing);
+    return makeSheets(editions.map((edition) => withEdition(date, edition)), answers, previewing);
   }
 
   function renderSheet() {
-    status.textContent = `${edition + 1}회차`;
-    previous.hidden = edition === 0;
+    status.textContent = editions.every((edition) => edition === editions[0]) ? `${editions[0] + 1}회차` : '단원별 회차';
+    previous.hidden = editions.some((edition) => edition === 0);
     preview.replaceChildren(...currentSheets(false, true));
   }
 
   const reset = action('문제 초기화', 'reset-worksheet', () => {
-    edition = shiftEdition(scope, date, 1);
+    editions = scopes.map((scope) => shiftEdition(scope, date, 1));
     renderSheet();
   });
   reset.title = '이 날짜의 문제를 새로 만들어요';
   const previous = action('이전 회차', 'previous-edition', () => {
-    edition = shiftEdition(scope, date, -1);
+    editions = scopes.map((scope) => shiftEdition(scope, date, -1));
     renderSheet();
     if (previous.hidden) reset.focus();
   });
   const revisions = element('div', 'worksheet-revisions');
   revisions.append(status, reset, previous);
-  setup.append(dateBar(date, navigate), revisions);
   const printActions = element('div', 'worksheet-print-actions');
   printActions.append(
-    action('문제지 인쇄', 'print-primary', () => print(currentSheets(false, false))),
-    action('정답·풀이 인쇄', '', () => print(currentSheets(true, false))),
+    action(combined ? '4단원 문제지 인쇄' : '문제지 인쇄', 'print-primary', () => print(currentSheets(false, false))),
+    action(combined ? '4단원 정답·풀이 인쇄' : '정답·풀이 인쇄', '', () => print(currentSheets(true, false))),
   );
-  tools.append(setup, printActions);
-  if (archiveLink) tools.append(archiveLink);
-  desk.append(tools, preview);
+  tools.append(dateBar(date, navigate), printActions);
+  const previewTools = element('div', 'preview-tools');
+  previewTools.append(element('h2', '', '미리보기'), revisions);
+  desk.append(tools, previewTools, preview);
   renderSheet();
   return desk;
 }
@@ -122,8 +129,12 @@ function mathSheet(topic, date, questions, { answers, previewing, start = 1 }) {
   if (!answers) meta.append(element('p', 'identity', `이름 ____________　맞힌 문제 ______ / ${questions.length}`));
   const list = element('ol', 'daily-questions');
   list.start = start;
-  for (const { prompt, answer, steps } of questions) {
+  for (const { prompt, answer, steps, story } of questions) {
     const item = element('li', 'daily-item');
+    if (story) {
+      item.classList.add('story-item');
+      if (previewing) item.append(element('span', 'story-label', '이야기 문제'));
+    }
     item.append(element('p', 'daily-question', prompt));
     if (answers) item.append(solutionBody(steps, answer));
     else {
@@ -146,36 +157,40 @@ function mathSheets(topic, date, answers, previewing) {
   ];
 }
 
-export function mathPrintPack(date, navigate, print) {
-  const panel = element('section', 'math-print-pack');
-  const heading = element('div', 'math-print-heading');
+function mathOverview(topics, dates) {
+  const panel = element('section', 'math-overview sheet');
+  const heading = element('div', 'overview-heading');
   heading.append(
-    element('h2', '', '하루 수학 인쇄'),
-    element('p', '', `${mathTopics.length}단원 · 단원별 ${dailyQuestionCount}문제 · 총 ${mathTopics.length * dailyQuestionCount}문제`),
+    element('h3', '', '수학 문제지'),
+    element('span', 'overview-count', `총 ${topics.length * dailyQuestionCount}문제`),
   );
-
-  function printPack(answers) {
-    const sheets = mathTopics.flatMap((topic) => {
-      const edition = currentEdition(`math-${topic.id}`, date);
-      return mathSheets(topic, withEdition(date, edition), answers, false);
+  panel.append(heading);
+  for (const [index, topic] of topics.entries()) {
+    const date = dates[index];
+    const detail = element('details', 'unit-preview');
+    const summary = element('summary');
+    const symbol = element('span', `unit-symbol unit-${topic.id}`, topic.glyph);
+    symbol.setAttribute('aria-hidden', 'true');
+    summary.append(symbol, element('strong', '', topic.title), element('span', 'unit-count', `${dailyQuestionCount}문제`));
+    detail.append(summary);
+    detail.addEventListener('toggle', () => {
+      if (detail.open && detail.childElementCount === 1) {
+        detail.append(...mathSheets(topic, date, false, true));
+      }
     });
-    print(sheets);
+    panel.append(detail);
   }
-
-  const buttons = element('div', 'worksheet-print-actions math-print-actions');
-  buttons.append(
-    action('4단원 문제지 인쇄', 'print-primary', () => printPack(false)),
-    action('4단원 정답·풀이 인쇄', '', () => printPack(true)),
-  );
-  panel.append(heading, dateBar(date, navigate), buttons);
   return panel;
 }
 
-export function practicePage(topic, date, navigate, print) {
-  const section = element('section', 'daily-practice');
-  section.append(element('h1', '', topic.title), worksheetDesk({
-    date, navigate, print, scope: `math-${topic.id}`,
-    makeSheets: (day, answers, previewing) => mathSheets(topic, day, answers, previewing),
-  }));
-  return section;
+export function mathWorkspace(topic, date, navigate, print) {
+  const topics = topic ? [topic] : mathTopics;
+  return worksheetDesk({
+    date, navigate, print,
+    scopes: topics.map((unit) => `math-${unit.id}`),
+    makeSheets: (dates, answers, previewing) => {
+      if (!topic && previewing) return [mathOverview(topics, dates)];
+      return topics.flatMap((unit, index) => mathSheets(unit, dates[index], answers, previewing));
+    },
+  });
 }

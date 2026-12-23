@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="수학, 국어, 영어, 한문을 매일 연습하고 문제 바로 아래에서 쉬운 풀이를 볼 수 있습니다.">
   <title>매일 공부</title>
-  <link rel="stylesheet" href="./styles.css?v=15-20261223">
-  <script type="module" src="./app.mjs?v=15-20261223"></script>
+  <link rel="stylesheet" href="./styles.css?v=study-page">
+  <script type="module" src="./app.mjs?v=study-page"></script>
 </head>
 <body>
-  <header class="masthead">
-    <a id="home-link" href="./" aria-label="전체 과목">매일 공부</a>
-    <a id="subject-back" class="subject-back" hidden></a>
-    <time id="today-stamp" hidden></time>
+  <header class="site-header">
+    <div class="masthead">
+      <a id="home-link" class="brand" href="./" aria-label="전체 과목"><span class="brand-icon" aria-hidden="true"></span>매일 공부</a>
+      <nav id="subject-nav" class="subject-nav" aria-label="과목 바로가기" hidden></nav>
+      <time id="today-stamp" hidden></time>
+    </div>
   </header>
   <nav class="controls" id="legacy-controls" aria-label="인쇄 학습지 선택" hidden>
     <div class="worksheet-tools" id="worksheet-tools">
