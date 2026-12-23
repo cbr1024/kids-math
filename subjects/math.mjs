@@ -5,8 +5,8 @@ function seededRandom(seed) {
   };
 }
 
-export function mathProblems({ month, day }) {
-  const random = seededRandom(month * 1000 + day);
+export function mathProblems({ month, day, edition = 0 }) {
+  const random = seededRandom(month * 1000 + day + Math.imul(edition, 834043));
   const problems = [];
   const prompts = new Set();
   const add = (prompt, answer, explanation) => {

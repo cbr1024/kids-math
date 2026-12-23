@@ -101,35 +101,31 @@ async function verifyNumberBasics(mobile, desktop) {
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth), 390);
   if (basicsEvidence) await mobile.screenshot({ path: join(basicsEvidence, 'number-basics-mobile.jpg'), quality: 85 });
 
-  async function answer(id, value) {
-    const form = mobile.locator(`[data-exercise="${id}"]`);
-    await form.locator('input').fill(value);
-    await form.getByRole('button', { name: '확인' }).click();
-    return form.getByRole('status').textContent();
+  async function explanation(id) {
+    const item = mobile.locator(`[data-exercise="${id}"]`);
+    await item.getByText('풀이 보기', { exact: true }).click();
+    return item.locator('details[open]').textContent();
   }
 
-  assert.match(await answer('hundreds', '2'), /정답!/);
-  assert.match(await answer('thousands', '2'), /정답!/);
-  assert.match(await answer('hundreds-zero', '0'), /정답!/);
+  assert.equal(await mobile.locator('#number-basics input, #number-basics form').count(), 0);
+  assert.match(await explanation('hundreds'), /정답 2/);
+  assert.match(await explanation('thousands'), /정답 2/);
+  assert.match(await explanation('hundreds-zero'), /정답 0/);
   await mobile.getByRole('button', { name: '다음 수', exact: true }).click();
-  assert.match(await answer('next-119', '200'), /백의 자리.*십의 자리/u);
+  assert.match(await explanation('next-119'), /200.*백의 자리.*십의 자리.*정답 120/u);
   if (basicsEvidence) await mobile.locator('[data-exercise="next-119"]').screenshot({
     path: join(basicsEvidence, 'number-basics-119.jpg'), quality: 85,
   });
-  assert.match(await answer('next-119', '120'), /정답!/);
-  assert.match(await answer('next-199', '200'), /정답!/);
-  assert.match(await answer('next-999', '1,000'), /정답!/);
+  assert.match(await explanation('next-199'), /정답 200/);
+  assert.match(await explanation('next-999'), /정답 1,000/);
 
   await mobile.getByRole('button', { name: '자리 맞춰 더하기', exact: true }).click();
-  assert.match(await answer('add-111-11', '1121'), /네 자리.*일의 자리/u);
+  assert.match(await explanation('add-111-11'), /1121.*네 자리.*일의 자리.*정답 122/u);
   if (basicsEvidence) await mobile.locator('[data-exercise="add-111-11"]').screenshot({
     path: join(basicsEvidence, 'number-basics-1121.jpg'), quality: 85,
   });
-  assert.match(await answer('add-111-11', '122'), /정답!/);
-  assert.match(await answer('add-109-11', '120'), /정답!/);
-  assert.match(await answer('add-105-12', ''), /숫자를 써/u);
-  assert.match(await answer('add-105-12', '1,1,7'), /숫자를 써/u);
-  assert.match(await answer('add-105-12', '117'), /정답!/);
+  assert.match(await explanation('add-109-11'), /정답 120/);
+  assert.match(await explanation('add-105-12'), /정답 117/);
 
   await mobile.getByRole('link', { name: '수학 단원', exact: true }).click();
   await mobile.getByRole('link', { name: '30문제 인쇄 학습지', exact: true }).click();

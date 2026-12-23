@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { dateKey, moveDate, studyDate } from '../calendar.mjs';
 import { dailyMath, mathTopics } from '../subjects/daily-math.mjs';
+import { withEdition } from '../worksheet-edition.mjs';
 
 function verifyAnswer(topic, { prompt, answer }) {
   const [a, b, c, d] = prompt.match(/\d[\d,]*/g).map((value) => Number(value.replaceAll(',', '')));
@@ -54,5 +55,18 @@ test('날짜를 다시 열면 같은 문제를 제공하고 다음 날 새 문�
     const questions = dailyMath(id, date);
     assert.deepEqual(questions, dailyMath(id, studyDate('2027-02-27')));
     assert.notDeepEqual(questions, dailyMath(id, moveDate(date, 1)));
+  }
+});
+
+test('새 회차의 수학 문항이 바뀌고 같은 회차의 문제와 풀이가 일치합니다', () => {
+  let date = studyDate('2027-01-01');
+  for (let day = 0; day < 365; day += 1) {
+    for (const { id } of mathTopics) {
+      const next = dailyMath(id, withEdition(date, 1));
+      assert.notDeepEqual(next, dailyMath(id, date));
+      assert.deepEqual(next, dailyMath(id, withEdition(date, 1)));
+      for (const question of next) verifyAnswer(id, question);
+    }
+    date = moveDate(date, 1);
   }
 });

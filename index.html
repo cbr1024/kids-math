@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="수학, 국어, 영어, 한문을 매일 연습하고 문제 바로 아래에서 쉬운 풀이를 볼 수 있습니다.">
   <title>매일 공부</title>
-  <link rel="stylesheet" href="./styles.css?v=daily-20261223">
-  <script type="module" src="./app.mjs?v=daily-20261223"></script>
+  <link rel="stylesheet" href="./styles.css?v=print-20261223">
+  <script type="module" src="./app.mjs?v=print-20261223"></script>
 </head>
 <body>
   <header class="masthead">
     <a id="home-link" href="./" aria-label="전체 과목">매일 공부</a>
     <a id="subject-back" class="subject-back" hidden></a>
+    <time id="today-stamp" hidden></time>
   </header>
   <nav class="controls" id="legacy-controls" aria-label="인쇄 학습지 선택" hidden>
     <div class="worksheet-tools" id="worksheet-tools">
@@ -31,6 +32,11 @@
         <div class="print-actions" role="group" aria-label="인쇄와 PDF">
           <button id="print" type="button">이 날짜 인쇄 / PDF</button>
           <button id="all" type="button">한 달 인쇄 / PDF</button>
+        </div>
+        <div class="worksheet-revisions legacy-revisions" aria-label="문제 회차">
+          <p id="legacy-edition" class="worksheet-edition" role="status"></p>
+          <button id="legacy-reset" class="reset-worksheet" type="button">문제 초기화</button>
+          <button id="legacy-previous-edition" class="previous-edition" type="button" hidden>이전 회차</button>
         </div>
       </div>
     </div>

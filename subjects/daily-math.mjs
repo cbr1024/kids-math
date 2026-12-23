@@ -1,8 +1,8 @@
 export const mathTopics = [
-  { id: 'numbers', title: '수의 이해', description: '다음 수와 큰 수 찾기' },
-  { id: 'places', title: '자리 이해', description: '일·십·백·천과 빈 자리 0' },
-  { id: 'addition', title: '더하기', description: '같은 자리끼리 더하고 받아올리기' },
-  { id: 'subtraction', title: '빼기', description: '같은 자리끼리 빼고 받아내리기' },
+  { id: 'numbers', glyph: '123', title: '수의 이해', description: '다음 수와 큰 수 찾기' },
+  { id: 'places', glyph: '10', title: '자리 이해', description: '일·십·백·천과 빈 자리 0' },
+  { id: 'addition', glyph: '＋', title: '더하기', description: '같은 자리끼리 더하고 받아올리기' },
+  { id: 'subtraction', glyph: '−', title: '빼기', description: '같은 자리끼리 빼고 받아내리기' },
 ];
 
 const names = ['일', '십', '백', '천'];
@@ -185,5 +185,6 @@ function subtraction(random) {
 const generators = { numbers, places, addition, subtraction };
 
 export function dailyMath(topic, date) {
-  return generators[topic](randomFor(date.seed + 1000 * mathTopics.findIndex(({ id }) => id === topic)));
+  const variant = Math.imul(date.edition ?? 0, 1103515245);
+  return generators[topic](randomFor(date.seed + variant + 1000 * mathTopics.findIndex(({ id }) => id === topic)));
 }

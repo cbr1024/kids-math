@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KM-04 · 인쇄 중심 학습지</title>
+<style>
+  body { margin: 2rem auto; padding: 0 1rem; max-width: 54rem; font: 1rem/1.65 system-ui, sans-serif; color: #19352d; }
+  a { color: #21614f; }
+  pre { padding: 1rem; overflow: auto; background: #edf5f2; }
+</style>
+<main>
+  <p><a href="../">매일 공부 열기</a> · <a href="daily-study-TASK.html">일일 학습 작업</a></p>
+  <h1>KM-04 · 인쇄 중심 학습지</h1>
+  <p>Kids Math · 지시 v1 · 선행 KM-03</p>
+  <section id="design">
+    <h2>화면 설계</h2>
+    <p>종이 학습지의 흰 여백과 과목 탭을 화면에 적용합니다. 옅은 민트 #EDF5F2, 종이 #FFFEFA, 먹색 #19352D, 동작 녹색 #21614F, 선 색 #BFD5CB, 회차 강조 #F2E7AE를 사용합니다. 한글은 Apple SD Gothic Neo, 맑은 고딕 순으로 표시하고 숫자는 고정 폭으로 정렬합니다.</p>
+    <pre>첫 화면
+[매일 공부]           [오늘 날짜]
+[오늘은 어떤 학습지를 풀까요?]
+[+ 수학]              [가 국어]
+[Aa 영어]             [字 한문]
+
+단원
+[날짜와 회차]          [학습지 미리보기]
+[문제지 인쇄]          [문항과 필기 공간]
+[정답·풀이 인쇄]      [문제별 풀이 보기]
+[문제 초기화]</pre>
+    <p>작은 화면에서는 인쇄 버튼을 미리보기 위에 둡니다. 과목의 글자 표식은 선택 화면에서 쓰고, 학습지에는 문항과 손으로 쓸 공간을 우선 배치합니다. 인쇄물은 검은 글자와 선으로 출력합니다.</p>
+  </section>
+  <section id="definition">
+    <h2>인수 기준</h2>
+    <ul>
+      <li>모바일과 데스크톱에서 과목을 고르고 날짜별 문제를 미리 볼 수 있습니다.</li>
+      <li>현재 날짜와 과목 또는 단원만 새 회차로 바뀝니다. 새로고침 후 같은 회차가 열리고 이전 회차를 다시 열 수 있습니다.</li>
+      <li>문제지와 정답·풀이는 같은 날짜, 문항, 회차를 표시합니다. 종이에 답을 쓸 수 있는 공간을 제공합니다.</li>
+      <li>수의 기초 예제와 기존 날짜별 인쇄 학습지도 인쇄 흐름에서 열립니다.</li>
+    </ul>
+  </section>
+  <p><a href="print-design-tests.html">검증 결과와 인쇄 예시</a></p>
+</main>
+</html>

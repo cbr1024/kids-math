@@ -1,4 +1,5 @@
 import { element } from '../dom.mjs';
+import { solutionDetails } from '../daily-practice.mjs?v=print-20261223';
 
 const places = ['천', '백', '십', '일'];
 const format = new Intl.NumberFormat('ko-KR');
@@ -117,44 +118,14 @@ function placeTable(rows, caption = '자리표') {
   return table;
 }
 
-function practiceForm(question) {
-  const form = element('form', 'number-exercise');
-  form.noValidate = true;
-  form.dataset.exercise = question.id;
-  const label = element('label', '', question.prompt);
-  const input = element('input');
-  input.id = `answer-${question.id}`;
-  input.inputMode = 'numeric';
-  input.autocomplete = 'off';
-  input.maxLength = 9;
-  label.htmlFor = input.id;
-  const feedback = element('p', 'number-feedback');
-  feedback.id = `feedback-${question.id}`;
-  feedback.setAttribute('role', 'status');
-  input.setAttribute('aria-describedby', feedback.id);
-  const fields = element('div', 'number-fields');
-  const submit = element('button', '', '확인');
-  submit.type = 'submit';
-  fields.append(input, submit);
-  form.append(label, fields, feedback);
-
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const value = input.value.normalize('NFKC').trim();
-    const valid = /^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(value);
-    const number = Number(value.replaceAll(',', ''));
-    const correct = valid && number === question.answer;
-    const mistake = question.commonMistake;
-    const retry = mistake?.value === number ? mistake.feedback : question.hint;
-    if (!valid) {
-      feedback.textContent = '숫자를 써 주세요. 예를 들어 120이나 1,000처럼 써요.';
-    } else {
-      feedback.textContent = correct ? `정답! ${question.solution}` : retry;
-    }
-    feedback.dataset.result = correct ? 'correct' : 'retry';
-    input.setAttribute('aria-invalid', String(!valid));
-  });
-  return form;
+function practiceItem(question) {
+  const item = element('div', 'number-exercise');
+  item.dataset.exercise = question.id;
+  const steps = [question.hint, question.solution];
+  const mistake = question.commonMistake;
+  if (mistake) steps.unshift(`${mistake.value}라고 썼다면 이렇게 생각해 보세요. ${mistake.feedback}`);
+  item.append(element('p', 'prompt', question.prompt), solutionDetails(steps, question.answer));
+  return item;
 }
 
 function lessonSection(lesson) {
@@ -165,7 +136,7 @@ function lessonSection(lesson) {
     placeTable(lesson.rows),
     element('p', 'number-example', lesson.example),
     element('h4', '', '직접 풀어 보기'),
-    ...lesson.questions.map(practiceForm),
+    ...lesson.questions.map(practiceItem),
   );
   return section;
 }
