@@ -1,3 +1,5 @@
+export const dailyQuestionCount = 15;
+
 export const mathTopics = [
   { id: 'numbers', glyph: '123', title: '수의 이해', description: '다음 수와 큰 수 찾기' },
   { id: 'places', glyph: '10', title: '자리 이해', description: '일·십·백·천과 빈 자리 0' },
@@ -186,5 +188,13 @@ const generators = { numbers, places, addition, subtraction };
 
 export function dailyMath(topic, date) {
   const variant = Math.imul(date.edition ?? 0, 1103515245);
-  return generators[topic](randomFor(date.seed + variant + 1000 * mathTopics.findIndex(({ id }) => id === topic)));
+  const random = randomFor(date.seed + variant + 1000 * mathTopics.findIndex(({ id }) => id === topic));
+  const generate = generators[topic];
+  const questions = new Map();
+  while (questions.size < dailyQuestionCount) {
+    for (const question of generate(random)) {
+      questions.set(question.prompt, question);
+    }
+  }
+  return [...questions.values()].slice(0, dailyQuestionCount);
 }

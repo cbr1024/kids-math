@@ -1,7 +1,7 @@
 import { dateKey, months, schoolDays, studyDate, today } from './calendar.mjs?v=daily-20261223';
-import { practicePage, solutionDetails, worksheetDesk } from './daily-practice.mjs?v=print-20261223';
+import { mathPrintPack, practicePage, solutionDetails, worksheetDesk } from './daily-practice.mjs?v=15-20261223';
 import { element } from './dom.mjs';
-import { mathTopics } from './subjects/daily-math.mjs?v=print-20261223';
+import { dailyQuestionCount, mathTopics } from './subjects/daily-math.mjs?v=15-20261223';
 import { mathProblems } from './subjects/math.mjs?v=print-20261223';
 import { numberBasicsPage } from './subjects/number-basics.mjs?v=print-20261223';
 import { koreanProblems } from './subjects/korean.mjs';
@@ -67,7 +67,7 @@ function homePage() {
   return section;
 }
 
-function mathMenu() {
+function mathMenu(date, navigate) {
   const section = element('section', 'study-menu');
   const materials = element('div', 'study-materials');
   materials.append(
@@ -76,14 +76,15 @@ function mathMenu() {
   );
   section.append(
     element('h1', '', '수학'),
-    navigation('수학 단원', mathTopics, (topic) => ({ subject: 'math', topic })),
+    navigation('수학 단원', mathTopics, (topic) => ({ subject: 'math', topic, date: dateKey(date) })),
+    mathPrintPack(date, navigate, printArticles),
     materials,
   );
   return section;
 }
 
-function makeSheet(date, subject, answers, previewing = true) {
-  const problems = subject.generate(date);
+function makeSheet(date, subject, answers, { previewing = true, limit } = {}) {
+  const problems = subject.generate(date).slice(0, limit);
   const sheet = element('article', answers ? 'sheet answers' : 'sheet');
   sheet.dataset.subject = subject.title;
   sheet.dataset.date = dateKey(date);
@@ -104,6 +105,7 @@ function makeSheet(date, subject, answers, previewing = true) {
   for (const [prompt, answer, explanation, passage] of problems) {
     const item = element('li');
     if (answers) {
+      if (limit) item.append(element('p', 'prompt', prompt));
       item.append(element('strong', 'answer', `정답 ${answer}`), element('p', 'explanation', explanation));
     } else {
       if (passage) item.append(element('p', 'passage', passage));
@@ -133,7 +135,7 @@ function supplementalPage(subject, date, navigate) {
     element('h1', '', subject.title),
     worksheetDesk({
       date, navigate, scope: subject.id, print: printArticles,
-      makeSheet: (day, answers, previewing) => makeSheet(day, subject, answers, previewing),
+      makeSheets: (day, answers, previewing) => [makeSheet(day, subject, answers, { previewing, limit: dailyQuestionCount })],
       archiveLink: link('2027년 1~2월 인쇄 학습지', { subject: subject.id, view: 'worksheets' }, 'worksheet-archive'),
     }),
   );
@@ -145,7 +147,7 @@ function legacySheet(subject) {
   const previous = byId('legacy-previous-edition');
   const reset = byId('legacy-reset');
   const prepareSheet = (date, previewing = false) =>
-    makeSheet(withEdition(date, date === legacyDate ? edition : currentEdition(subject.id, date)), subject, showAnswers, previewing);
+    makeSheet(withEdition(date, date === legacyDate ? edition : currentEdition(subject.id, date)), subject, showAnswers, { previewing });
   const sameMonth = schoolDays.filter((date) => date.month === legacyDate.month);
   legacyMonth.value = String(legacyDate.month);
   legacyDay.replaceChildren(...sameMonth.map((date) =>
@@ -198,7 +200,7 @@ function render() {
   stamp.dateTime = dateKey(current);
   stamp.textContent = `${current.month}월 ${current.day}일 ${current.weekday}요일`;
   subjectBack.hidden = !(subject?.id === 'math' && (basics || topic || isLegacy));
-  subjectBack.href = pageUrl({ subject: 'math' });
+  subjectBack.href = pageUrl(topic ? { subject: 'math', date: dateKey(date) } : { subject: 'math' });
   subjectBack.textContent = '수학 단원';
   legacyControls.hidden = !isLegacy;
 
@@ -207,7 +209,7 @@ function render() {
   else if (basics) view = numberBasicsPage(printArticles);
   else if (isLegacy) view = legacySheet(subject);
   else if (topic) view = practicePage(topic, date, navigate, printArticles);
-  else if (subject.id === 'math') view = mathMenu();
+  else if (subject.id === 'math') view = mathMenu(date, navigate);
   else view = supplementalPage(subject, date, navigate);
 
   document.title = subject ? `${topic?.title ?? (basics ? '수의 기초' : subject.title)} · 매일 공부` : '매일 공부';

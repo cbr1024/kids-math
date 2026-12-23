@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KM-05 · 하루 수학 4단원 묶음 인쇄 검증</title>
+<style>
+  body { margin: 2rem auto; padding: 0 1rem; max-width: 55rem; font: 1rem/1.65 system-ui, sans-serif; color: #19352d; }
+  a { color: #21614f; }
+  figure { margin: 1rem 0; }
+  img { display: block; max-width: 100%; height: auto; border: 1px solid #bfd5cb; }
+  figcaption { margin-bottom: .4rem; font-weight: 700; }
+</style>
+<main>
+  <p><a href="../?subject=math">하루 수학 인쇄 열기</a></p>
+  <h1>일일 15문제와 수학 묶음 인쇄</h1>
+  <section id="definition">
+    <h2>인수 기준</h2>
+    <p>일일 학습지는 단원 또는 과목당 15문제를 제공합니다. 수학 메뉴에서 같은 날짜의 수의 이해, 자리 이해, 더하기, 빼기를 한 번의 인쇄로 출력합니다. 풀이 묶음은 문제지와 날짜·문항·회차가 일치해야 합니다.</p>
+  </section>
+  <section id="tests">
+    <h2>검증 결과</h2>
+    <ul>
+      <li>기준 버전 3f50e2e에서 수학 일일 문제가 8문제임을 먼저 재현했습니다. 수정 후 365일 × 4단원 × 15문제의 정답을 검산했습니다.</li>
+      <li>2027년 2월 27일을 선택해 수학 4단원 문제지를 한 번에 PDF로 생성했습니다. 단원당 15문제씩 A4 4장에 총 60문제가 출력됩니다.</li>
+      <li>더하기를 2회차로 바꾼 뒤 다른 단원은 1회차로 유지한 상태에서 묶음 문제지와 풀이의 순서·문항·회차를 대조했습니다. 풀이 A4 8장에 정답 60개가 표시됩니다.</li>
+      <li>국어·영어·한문의 일일 문제지와 정답지에서 동일한 15문항을 확인했습니다. 기존 보관 학습지와 수의 기초 인쇄도 회귀 검증했습니다.</li>
+    </ul>
+    <p>Brave 헤드리스 Playwright로 날짜 변경, 인쇄 호출 횟수, 생성한 PDF의 쪽 수와 문항을 검사했습니다. 초기 묶음 풀이에서 빼기 풀이 한 문항이 추가 쪽으로 넘어가는 현상은 풀이 내 줄 간격과 여백을 조정해 해결했습니다.</p>
+  </section>
+  <figure>
+    <figcaption>수학 메뉴 · 날짜 선택과 4단원 묶음 인쇄</figcaption>
+    <img src="evidence/daily-15/math-print-pack.jpg" alt="선택한 날짜의 수학 4단원 총 60문제를 인쇄하는 메뉴">
+  </figure>
+  <figure>
+    <figcaption>단원 문제지 · A4 한 장에 15문제</figcaption>
+    <img src="evidence/daily-15/print-questions.png" width="909" height="1287" alt="더하기 문제 15개가 A4 두 열에 인쇄된 모습">
+  </figure>
+  <figure>
+    <figcaption>정답·풀이 둘째 장 · 9~15번</figcaption>
+    <img src="evidence/daily-15/print-solutions-2.png" width="909" height="1287" alt="같은 날짜와 회차가 반복 표시된 9번부터 15번까지의 정답 풀이">
+  </figure>
+  <p><a href="evidence/daily-15/print-solutions.png">정답·풀이 첫째 장</a></p>
+</main>
+</html>

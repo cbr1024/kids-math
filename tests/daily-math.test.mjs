@@ -32,13 +32,13 @@ test('주말과 월·연도 경계를 지나도 날짜를 정확하게 이동합
   assert.equal(studyDate('2028-02-29').day, 29);
 });
 
-test('365일 × 수학 단원 4종 × 8문제의 정답과 풀이를 검산합니다', () => {
+test('365일 × 수학 단원 4종 × 15문제의 정답과 풀이를 검산합니다', () => {
   let date = studyDate('2027-01-01');
   for (let day = 0; day < 365; day += 1) {
     for (const { id } of mathTopics) {
       const questions = dailyMath(id, date);
-      assert.equal(questions.length, 8);
-      assert.equal(new Set(questions.map(({ prompt }) => prompt)).size, 8, `${dateKey(date)} · ${id}`);
+      assert.equal(questions.length, 15);
+      assert.equal(new Set(questions.map(({ prompt }) => prompt)).size, 15, `${dateKey(date)} · ${id}`);
       for (const question of questions) {
         verifyAnswer(id, question);
         assert.ok(question.steps.length >= 2, question.prompt);
