@@ -1,6 +1,6 @@
 import { dateKey, moveDate, studyDate, today } from './calendar.mjs?v=calendar-days';
 import { element } from './dom.mjs';
-import { dailyMath, dailyQuestionCount, mathTopics } from './subjects/daily-math.mjs?v=calendar-days';
+import { dailyMath, dailyQuestionCount, mathTopics } from './subjects/daily-math.mjs?v=curriculum';
 import { currentEdition, shiftEdition, withEdition, worksheetDateLabel } from './worksheet-edition.mjs?v=calendar-days';
 
 const format = new Intl.NumberFormat('ko-KR');
@@ -126,16 +126,18 @@ function mathSheet(topic, date, questions, { answers, previewing, start = 1 }) {
   meta.append(
     element('p', 'sheet-date', worksheetDateLabel(date) + range),
     element('h2', '', `${topic.title} ${answers ? '정답·풀이' : '문제지'}`),
+    element('p', 'sheet-curriculum', '초등 1~2학년 · 수와 연산'),
   );
   if (!answers) meta.append(element('p', 'identity', `이름 ____________　맞힌 문제 ______ / ${questions.length}`));
   const list = element('ol', 'daily-questions');
   list.start = start;
-  for (const { prompt, answer, steps, story } of questions) {
+  for (const { prompt, answer, steps, story, extension } of questions) {
     const item = element('li', 'daily-item');
     if (story) {
       item.classList.add('story-item');
-      if (previewing) item.append(element('span', 'story-label', '이야기 문제'));
+      if (previewing && !extension) item.append(element('span', 'story-label', '이야기 문제'));
     }
+    if (extension) item.append(element('span', 'extension-label', '도전 · 초등 3~4학년'));
     item.append(element('p', 'daily-question', prompt));
     if (answers) item.append(solutionBody(steps, answer));
     else {
@@ -162,7 +164,7 @@ function mathOverview(topics, dates) {
   const panel = element('section', 'math-overview sheet');
   const heading = element('div', 'overview-heading');
   heading.append(
-    element('h3', '', '수학 문제지'),
+    element('h3', '', '초등 1~2학년 수학'),
     element('span', 'overview-count', `총 ${topics.length * dailyQuestionCount}문제`),
   );
   panel.append(heading);

@@ -1,20 +1,20 @@
 import { dateKey, holidayCalendarRange, months, schoolDays, studyDate, today } from './calendar.mjs?v=calendar-days';
-import { dateBar, mathWorkspace, solutionDetails, worksheetDesk } from './daily-practice.mjs?v=calendar-days';
+import { dateBar, mathWorkspace, solutionDetails, worksheetDesk } from './daily-practice.mjs?v=curriculum';
 import { supplementalOrder } from './daily-order.mjs';
 import { element } from './dom.mjs';
-import { dailyQuestionCount, mathTopics } from './subjects/daily-math.mjs?v=calendar-days';
+import { dailyQuestionCount, mathTopics } from './subjects/daily-math.mjs?v=curriculum';
 import { mathProblems } from './subjects/math.mjs?v=print-20261223';
-import { numberBasicsPage } from './subjects/number-basics.mjs?v=study-page';
-import { koreanProblems } from './subjects/korean.mjs';
-import { englishProblems } from './subjects/english.mjs';
-import { hanjaProblems } from './subjects/hanja.mjs';
+import { numberBasicsPage } from './subjects/number-basics.mjs?v=curriculum';
+import { koreanProblems } from './subjects/korean.mjs?v=curriculum';
+import { englishProblems } from './subjects/english.mjs?v=curriculum';
+import { hanjaProblems } from './subjects/hanja.mjs?v=curriculum';
 import { currentEdition, shiftEdition, withEdition, worksheetDateLabel } from './worksheet-edition.mjs?v=calendar-days';
 
 const subjects = [
-  { id: 'math', glyph: '＋', title: '수학', description: '수와 계산', generate: mathProblems },
-  { id: 'korean', glyph: '가', title: '국어', description: '읽고 이해하기', generate: koreanProblems },
-  { id: 'english', glyph: 'Aa', title: '영어', description: '알파벳과 단어', generate: englishProblems },
-  { id: 'hanja', glyph: '字', title: '한문', description: '한자의 뜻과 소리', generate: hanjaProblems },
+  { id: 'math', glyph: '＋', title: '수학', description: '초등 1~2학년 · 수와 계산', grade: '초등 1~2학년 복습', generate: mathProblems },
+  { id: 'korean', glyph: '가', title: '국어', description: '초등 1~2학년 · 읽기', grade: '초등 1~2학년 · 중심 내용과 인물의 마음', generate: koreanProblems },
+  { id: 'english', glyph: 'Aa', title: '영어', description: '초등 3~4학년 · 영어 기초', grade: '초등 3~4학년 · 알파벳과 짧은 문장', generate: englishProblems },
+  { id: 'hanja', glyph: '字', title: '한문', description: '국어 보충 · 생활 한자어', grade: '국어 어휘 보충 · 생활 한자어', generate: hanjaProblems },
 ];
 
 const byId = (id) => document.getElementById(id);
@@ -127,6 +127,7 @@ function makeSheet(date, subject, answers, { previewing = true, limit } = {}) {
   const generated = subject.generate(date);
   const problems = limit ? supplementalOrder(generated.slice(0, limit), date, subject.id) : generated;
   const sheet = element('article', answers ? 'sheet answers' : 'sheet');
+  if (limit && subject.id === 'korean') sheet.classList.add('reading-sheet');
   sheet.dataset.subject = subject.title;
   sheet.dataset.date = dateKey(date);
   sheet.dataset.edition = String(date.edition + 1);
@@ -135,8 +136,9 @@ function makeSheet(date, subject, answers, { previewing = true, limit } = {}) {
   const label = worksheetDateLabel(date);
   const view = answers ? '정답·해설' : '문제지';
   meta.append(
-    element('p', 'sheet-date', date.description ? `${label} · ${date.description}` : label),
+    element('p', 'sheet-date', label),
     element('h2', '', `${subject.title} ${view}`),
+    element('p', 'sheet-curriculum', subject.grade),
   );
   if (!answers) {
     meta.append(element('p', 'identity', `이름 ____________　맞힌 문제 ______ / ${problems.length}`));
@@ -145,11 +147,11 @@ function makeSheet(date, subject, answers, { previewing = true, limit } = {}) {
   const list = element('ol', 'question-list');
   for (const [prompt, answer, explanation, passage] of problems) {
     const item = element('li');
+    if (passage && (!answers || limit)) item.append(element('p', 'passage', passage));
     if (answers) {
       if (limit) item.append(element('p', 'prompt', prompt));
       item.append(element('strong', 'answer', `정답 ${answer}`), element('p', 'explanation', explanation));
     } else {
-      if (passage) item.append(element('p', 'passage', passage));
       item.append(element('p', 'prompt', prompt), element('div', 'blank'));
       if (previewing) item.append(solutionDetails([explanation], answer));
     }

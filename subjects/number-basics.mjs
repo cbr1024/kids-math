@@ -1,5 +1,5 @@
 import { element } from '../dom.mjs';
-import { solutionDetails } from '../daily-practice.mjs?v=study-page';
+import { solutionDetails } from '../daily-practice.mjs?v=curriculum';
 
 const places = ['천', '백', '십', '일'];
 const format = new Intl.NumberFormat('ko-KR');
@@ -60,6 +60,7 @@ const lessons = [
   },
   {
     title: '자리 맞춰 더하기',
+    extension: true,
     heading: '일 아래 일, 십 아래 십',
     explanation: '두 수의 맨 오른쪽을 맞춰 써요. 일끼리, 십끼리, 백끼리 더하고, 10개가 모이면 한 자리 왼쪽으로 올려요.',
     example: '11은 십 1개와 일 1개예요. 111에 더하면 일은 1 + 1, 십도 1 + 1, 백은 1 그대로여서 122가 돼요.',
@@ -138,6 +139,7 @@ function lessonSection(lesson) {
     element('h4', '', '직접 풀어 보기'),
     ...lesson.questions.map(practiceItem),
   );
+  if (lesson.extension) section.prepend(element('span', 'extension-label', '도전 · 초등 3~4학년'));
   return section;
 }
 
@@ -192,6 +194,7 @@ function numberBasicsSheet(answers) {
     for (const [index, question] of lesson.questions.entries()) {
       const item = element('li');
       if (index === 0) item.append(element('p', 'number-worksheet-topic', lesson.title));
+      if (index === 0 && lesson.extension) item.append(element('span', 'extension-label', '도전 · 초등 3~4학년'));
       item.append(element('p', 'prompt', question.prompt));
       if (answers) {
         item.append(

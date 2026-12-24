@@ -85,3 +85,49 @@ test('보충 과목도 날짜마다 30문제와 정답·해설을 제공합니�
     assert.equal(new Set(passages).size, 6);
   }
 });
+
+test('국어 지문마다 세부 내용, 중심 내용, 마음과 그 근거, 제목을 연습합니다', () => {
+  for (const date of schoolDays) {
+    const questions = koreanProblems(date);
+    for (let offset = 0; offset < questions.length; offset += 5) {
+      const [[, detail, , text], [main], [feeling], [evidence, quoted], [title]] = questions.slice(offset, offset + 5);
+      assert.ok(text.includes(detail));
+      assert.match(main, /중요한 일/u);
+      assert.match(feeling, /마음은 어땠/u);
+      assert.match(evidence, /마음을 짐작/u);
+      assert.ok(text.includes(quoted.replace(/^예: /u, '')));
+      assert.match(title, /제목/u);
+    }
+  }
+});
+
+test('영어는 대소문자, 단어 뜻, 철자, 짧은 문장을 매일 함께 연습합니다', () => {
+  for (const date of schoolDays) {
+    const worksheet = englishProblems(date).slice(0, 15);
+    for (let offset = 0; offset < worksheet.length; offset += 5) {
+      const [[upper, lowerAnswer], [lower, upperAnswer], [word], [hint, letter, spelling], [sentence]] = worksheet.slice(offset, offset + 5);
+      assert.equal(upper.match(/[A-Z]/u)[0].toLowerCase(), lowerAnswer);
+      assert.equal(lower.match(/[a-z]/u)[0].toUpperCase(), upperAnswer);
+      assert.match(word, /^[a-z]+의 뜻/u);
+      const written = hint.match(/[a-z]_[a-z]/u)[0].replace('_', letter);
+      assert.ok(spelling.startsWith([...written].join(' · ')));
+      assert.match(sentence, /^[A-Z][a-z ]+\. — /u);
+    }
+  }
+});
+
+test('한자어는 생활 문장과 연결하고 빈칸 선택지에 답이 한 번 나옵니다', () => {
+  for (const date of schoolDays) {
+    const worksheet = hanjaProblems(date).slice(0, 15);
+    assert.equal(new Set(worksheet.map(([prompt]) => prompt)).size, 15);
+    for (let offset = 0; offset < worksheet.length; offset += 3) {
+      const [[meaning], [gap, answer], [character]] = worksheet.slice(offset, offset + 3);
+      assert.match(meaning, /무슨 뜻인가요/u);
+      assert.match(gap, /□.*빈칸에 알맞은 말/u);
+      const options = gap.match(/\(([^)]+)\)$/u)[1].split(' / ');
+      assert.equal(new Set(options).size, 3);
+      assert.equal(options.filter((word) => word === answer).length, 1);
+      assert.match(character, /[\p{Script=Han}].*뜻과 소리/u);
+    }
+  }
+});

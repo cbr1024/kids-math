@@ -159,9 +159,9 @@ function additionQuestion(left, right) {
     const total = a + b + carry;
     const carried = carry ? ` + ${carry}(올라온 묶음)` : '';
     carry = Math.floor(total / 10);
-    steps.push(`${names[position]}의 자리에서 ${a} + ${b}${carried} = ${total}. ${carry
-      ? `이 칸에 쓰는 숫자는 ${total % 10}입니다. ${names[position + 1]}의 자리로 1묶음을 올려요.`
-      : `이 칸에 쓰는 숫자는 ${total}입니다.`}`);
+    steps.push(`${names[position]}의 자리: ${a} + ${b}${carried} = ${total}. ${carry
+      ? `이 칸에는 ${total % 10}. ${names[position + 1]}의 자리로 1묶음을 올려요.`
+      : `이 칸에는 ${total}.`}`);
   }
   return problem(`${num(left)} + ${num(right)} = ?`, answer, ...steps, `완성한 수는 ${num(answer)}입니다.`);
 }
@@ -184,11 +184,11 @@ function subtractionQuestion(left, right) {
       while (source > position) {
         top[source] -= 1;
         top[source - 1] += 10;
-        steps.push(`${names[source]}의 자리에서 묶음 하나를 풀어요. ${names[source]}의 자리에서 1이 줄어 ${top[source]}, 바로 오른쪽 ${names[source - 1]}의 자리에는 10이 더해져 ${top[source - 1]}입니다.`);
+        steps.push(`${names[source]}의 자리에서 묶음 하나를 풀어요. ${names[source]}은 ${top[source]}, 오른쪽 ${names[source - 1]}은 ${top[source - 1]}이 돼요.`);
         source -= 1;
       }
     }
-    steps.push(`${names[position]}의 자리에서 ${top[position]} - ${below} = ${top[position] - below}. 이 칸에 쓰는 숫자는 ${top[position] - below}입니다.`);
+    steps.push(`${names[position]}의 자리: ${top[position]} - ${below} = ${top[position] - below}. 이 칸에는 ${top[position] - below}.`);
   }
   return problem(`${num(left)} - ${num(right)} = ?`, left - right, ...steps, `남은 수는 ${num(left - right)}입니다.`);
 }
@@ -240,29 +240,42 @@ const subtractionSettings = [
 ];
 
 function addition(random) {
-  return [
+  const core = [
     [random(2, 7), random(1, 8)],
     [random(11, 24), random(1, 9)],
     [random(2, 6) * 10 + 9, random(2, 8)],
     [random(21, 59), random(12, 32)],
-    [random(111, 149), random(11, 28)],
-    [random(151, 382), random(124, 367)],
-    [random(1, 9) * 100 - 1, 1],
-    [random(2, 7) * 100 + 9, 11],
-  ].map(([left, right]) => operationStory(additionQuestion(left, right), left, right, additionSettings));
+    [random(61, 79), random(41, 58)],
+    [random(1, 9) * 10 + 9, 1],
+    [random(2, 7) * 10 + 9, 11],
+  ];
+  return core.map(([left, right]) => operationStory(additionQuestion(left, right), left, right, additionSettings));
 }
 
 function subtraction(random) {
-  return [
+  const core = [
     [random(6, 9), random(1, 5)],
     [random(11, 29), random(1, 9)],
     [random(2, 6) * 10 + 1, random(3, 8)],
     [random(35, 69), random(12, 29)],
-    [random(112, 158), random(12, 37)],
-    [random(223, 482), random(112, 211)],
-    [random(1, 9) * 100, 1],
-    [random(2, 7) * 100 + 2, 15],
-  ].map(([left, right]) => operationStory(subtractionQuestion(left, right), left, right, subtractionSettings));
+    [random(70, 99), random(33, 69)],
+    [random(2, 9) * 10, 1],
+    [random(3, 8) * 10 + 2, 15],
+  ];
+  return core.map(([left, right]) => operationStory(subtractionQuestion(left, right), left, right, subtractionSettings));
+}
+
+function arithmeticExtension(topic, random) {
+  const add = topic === 'addition';
+  const pairs = add
+    ? [[random(115, 185), random(115, 260)], [random(1, 8) * 100 + 11, 11]]
+    : [[random(220, 480), random(111, 211)], [random(2, 9) * 100 + 2, 15]];
+  const question = add ? additionQuestion : subtractionQuestion;
+  const stories = add ? additionSettings : subtractionSettings;
+  return pairs.map(([left, right]) => ({
+    ...operationStory(question(left, right), left, right, stories),
+    extension: true,
+  }));
 }
 
 const generators = { numbers, places, addition, subtraction };
@@ -271,13 +284,17 @@ export function dailyMath(topic, date) {
   const variant = Math.imul(date.edition ?? 0, 1103515245);
   const random = randomFor(date.seed + variant + 1000 * mathTopics.findIndex(({ id }) => id === topic));
   const generate = generators[topic];
+  const arithmetic = topic === 'addition' || topic === 'subtraction';
+  const coreCount = arithmetic ? dailyQuestionCount - 2 : dailyQuestionCount;
   const questions = new Map();
-  while (questions.size < dailyQuestionCount) {
+  while (questions.size < coreCount) {
     for (const question of generate(random)) {
       questions.set(question.prompt, question);
     }
   }
-  const worksheet = [...questions.values()].slice(0, dailyQuestionCount).map(({ storyVariant, ...question }, index) =>
+  const core = [...questions.values()].slice(0, coreCount);
+  const practice = arithmetic ? core.concat(arithmeticExtension(topic, random)) : core;
+  const worksheet = practice.map(({ storyVariant, ...question }, index) =>
     index % 3 !== 1 ? question : { ...question, ...storyVariant(Math.floor(index / 3)), story: true });
   const calculations = shuffle(worksheet.filter(({ story }) => !story), random);
   const stories = shuffle(worksheet.filter(({ story }) => story), random);

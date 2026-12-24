@@ -69,6 +69,16 @@ test('365일 × 수학 단원 4종 × 15문제의 정답과 풀이를 검산합�
         assert.ok(question.steps.length >= 2, question.prompt);
         assert.ok(question.steps.every((step) => !/undefined|NaN/.test(step)), question.prompt);
       }
+      const arithmetic = id === 'addition' || id === 'subtraction';
+      assert.equal(questions.filter(({ extension }) => extension).length, arithmetic ? 2 : 0);
+      if (arithmetic) {
+        for (const { prompt, extension } of questions) {
+          const operands = prompt.match(/\d[\d,]*/g).map((value) => Number(value.replaceAll(',', '')));
+          assert.equal(operands.some((value) => value >= 100), Boolean(extension), prompt);
+          assert.ok(operands.every((value) => value < 1000), prompt);
+        }
+        if (id === 'addition') assert.ok(questions.some(({ answer, extension }) => !extension && answer >= 100));
+      }
     }
     date = moveDate(date, 1);
   }

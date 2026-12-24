@@ -48,6 +48,8 @@ try {
   const first = questions.first();
   assert.equal(await questions.count(), 15);
   assert.equal(await page.locator('.story-item').count(), 5);
+  assert.equal(await page.locator('#out .extension-label').count(), 2);
+  assert.match(await page.locator('#out .sheet-curriculum').textContent(), /초등 1~2학년/u);
   assert.equal(await page.getByLabel('학습 날짜').inputValue(), '2027-02-24');
   const originalPrompts = await page.locator('.daily-question').allTextContents();
   assert.equal(await questions.locator('input, textarea, form').count(), 0, '학습지는 손으로 풀이할 수 있게 표시합니다.');
@@ -94,6 +96,7 @@ try {
     const pdfText = execFileSync('pdftotext', ['-layout', '-', '-'], { input: pdf, encoding: 'utf8' });
     assert.match(info, /\(A4\)/u);
     assert.match(pdfText, /2월\s*24일.*2-16.*문제 세트 2/u);
+    assert.equal([...pdfText.matchAll(/도전\s*·\s*초등 3~4학년/gu)].length, 2);
     if (name === 'questions') {
       assert.match(info, /^Pages:\s+1$/m);
       assert.doesNotMatch(pdfText, /정답/u);
@@ -199,6 +202,9 @@ try {
     assert.equal(await page.getByRole('heading', { name: title, exact: true }).count(), 1);
     assert.equal(await page.getByLabel('학습 날짜').inputValue(), '2027-02-24');
     assert.equal(await page.locator('.question-list > li').count(), 15);
+    const level = { 국어: '초등 1~2학년', 영어: '초등 3~4학년', 한문: '국어 어휘 보충' }[title];
+    assert.ok((await page.locator('.sheet-curriculum').textContent()).includes(level));
+    if (evidence) await page.screenshot({ path: join(evidence, `curriculum-${{ 국어: 'korean', 영어: 'english', 한문: 'hanja' }[title]}.jpg`), quality: 90 });
     const printable = page.locator('.question-list > li :is(.prompt, .passage)');
     const before = await printable.allTextContents();
     await page.getByRole('button', { name: '문제 초기화', exact: true }).click();
@@ -213,11 +219,29 @@ try {
     await page.getByRole('button', { name: '정답·풀이 인쇄', exact: true }).click();
     assert.deepEqual(await page.locator('#print-output .prompt').allTextContents(), prompts);
     assert.equal(await page.locator('#print-output .answer').count(), 15);
+    if (title === '국어') {
+      const passages = await page.locator('#out .passage').allTextContents();
+      assert.equal(passages.length, 3);
+      assert.deepEqual(await page.locator('#print-output .passage').allTextContents(), passages);
+    }
+    const pdf = await page.pdf({ preferCSSPageSize: true });
+    const text = execFileSync('pdftotext', ['-layout', '-', '-'], { input: pdf, encoding: 'utf8' });
+    assert.ok(text.includes(level), title);
+    assert.equal([...text.matchAll(/정답\s+/gu)].length, 15, title);
     await page.evaluate(() => dispatchEvent(new Event('afterprint')));
   }
 
   await page.setViewportSize({ width: 320, height: 700 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+  const longSolutionsUrl = new URL(url);
+  longSolutionsUrl.searchParams.set('subject', 'math');
+  longSolutionsUrl.searchParams.set('date', '2027-10-05');
+  await page.goto(longSolutionsUrl.href);
+  await page.getByRole('button', { name: '4단원 정답·풀이 인쇄', exact: true }).click();
+  const longSolutionsPdf = await page.pdf({ preferCSSPageSize: true });
+  assert.match(execFileSync('pdfinfo', ['-'], { input: longSolutionsPdf, encoding: 'utf8' }), /^Pages:\s+8$/m);
+  assert.equal([...execFileSync('pdftotext', ['-layout', '-', '-'], { input: longSolutionsPdf, encoding: 'utf8' })
+    .matchAll(/정답\s+\d/gu)].length, 60);
   const desktop = await browser.newPage({ viewport: { width: 1220, height: 880 } });
   desktop.on('pageerror', (error) => errors.push(error.message));
   const desktopUrl = new URL(url);
