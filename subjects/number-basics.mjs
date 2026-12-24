@@ -1,5 +1,5 @@
-import { element } from '../dom.mjs';
-import { solutionDetails } from '../daily-practice.mjs?v=curriculum';
+import { element } from '../dom.mjs?v=readability';
+import { solutionDetails } from '../daily-practice.mjs?v=readability';
 
 const places = ['천', '백', '십', '일'];
 const format = new Intl.NumberFormat('ko-KR');

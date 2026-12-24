@@ -247,8 +247,76 @@ main { padding-block: 1.45rem 3rem; }
 .number-worksheet-topic { margin: 0; font-size: .88em; font-weight: 700; }
 .number-worksheet .blank { height: 6mm; width: 55mm; }
 
-@media (min-width: 751px) {
-  .worksheet-preview .daily-questions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; }
+@media screen {
+  .worksheet-preview .meta h2 {
+    margin-block: .3rem .45rem;
+    font-size: clamp(1.45rem, 4.5vw, 1.8rem);
+    line-height: 1.22;
+  }
+  .worksheet-preview .meta p { line-height: 1.45; }
+  .worksheet-preview .identity { display: none; }
+  .worksheet-preview :is(.daily-questions, .question-list) {
+    display: block;
+    max-width: 44rem;
+    margin: .35rem auto 0;
+    padding-inline-start: 1.8rem;
+  }
+  .worksheet-preview :is(.daily-questions, .question-list) > li {
+    margin: 0;
+    padding: .95rem 0 .55rem .28rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .worksheet-preview :is(.daily-questions, .question-list) > li:last-child { border-bottom: 0; }
+  .worksheet-preview :is(.daily-questions, .question-list) > li::marker {
+    color: var(--accent);
+    font-size: 1rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .worksheet-preview :is(.daily-question, .question-list .prompt), .number-exercise .prompt {
+    font-size: 1.125rem;
+    font-weight: 680;
+    line-height: 1.58;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .worksheet-preview .daily-item:not(.story-item) .daily-question { font-size: 1.32rem; }
+  .worksheet-preview :is(.blank, .writing-space) { display: none; }
+  .worksheet-preview .reading-sheet .passage {
+    margin-bottom: .7rem;
+    padding: .65rem .8rem;
+    border-color: #627dcc;
+    border-radius: 0 .55rem .55rem 0;
+    background: #eef3fb;
+    font-size: 1.075rem;
+    line-height: 1.68;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .worksheet-preview .sentence-line { display: block; }
+  .worksheet-preview .passage .sentence-line + .sentence-line { margin-top: .22rem; }
+  .worksheet-preview .inline-solution, .number-exercise .inline-solution {
+    margin-top: .2rem;
+    border-top: 0;
+  }
+  .inline-solution summary {
+    min-height: 44px;
+    padding: .65rem .15rem;
+    border-radius: .35rem;
+    line-height: 1.45;
+  }
+  .inline-solution summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .solution-body { padding: .85rem .95rem; line-height: 1.68; overflow-wrap: anywhere; }
+  .solution-body ol { margin-bottom: .65rem; }
+  .solution-body li + li { margin-top: .45rem; }
+  .solution-body li::marker { color: #3e5394; font-weight: 750; }
+  .solution-body .answer {
+    display: inline-block;
+    padding: .15rem .45rem;
+    background: white;
+    border-radius: .35rem;
+    font-size: 1.1rem;
+  }
 }
 
 @media (max-width: 750px) {
@@ -323,6 +391,9 @@ main { padding-block: 1.45rem 3rem; }
   }
   .question-list li::marker, .answer, .explanation { color: black; }
   .blank { height: 4.5mm; width: 36mm; border-color: #6e6e6e; }
+  .daily-supplement .question-list > li { line-height: 1.32; }
+  .daily-supplement .prompt { font-weight: 650; }
+  .daily-supplement .blank { width: min(100%, 58mm); }
   .daily-questions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -333,7 +404,9 @@ main { padding-block: 1.45rem 3rem; }
   .daily-item { margin: 0 0 2mm; padding: 0; break-inside: avoid; }
   .daily-item::marker, .daily-question { color: black; }
   .daily-question { font-size: 11.5pt; line-height: 1.32; }
-  .writing-space { height: 16mm; max-width: none; border-color: #777; }
+  .daily-sheet:not(.daily-key) .daily-item { position: relative; padding-bottom: 15.5mm; }
+  .daily-sheet:not(.daily-key) .daily-question { font-size: 12pt; }
+  .writing-space { position: absolute; inset: auto 0 0; height: 0; max-width: none; border-color: #777; }
   .daily-key .daily-questions { column-gap: 8mm; row-gap: 1mm; }
   .daily-key .daily-item { margin: 0; }
   .daily-key .solution-body { padding: 1mm 0; background: none; font-size: 10.5pt; line-height: 1.24; }

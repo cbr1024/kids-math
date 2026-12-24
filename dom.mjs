@@ -4,3 +4,8 @@ export function element(tag, className, text) {
   if (text !== undefined) node.textContent = text;
   return node;
 }
+
+export function sentenceLines(text) {
+  return text.split(/(?<=[.!?])(?=\s)/u).map((sentence) =>
+    element('span', 'sentence-line', sentence));
+}

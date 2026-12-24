@@ -1,5 +1,5 @@
 import { dateKey, moveDate, studyDate, today } from './calendar.mjs?v=calendar-days';
-import { element } from './dom.mjs';
+import { element, sentenceLines } from './dom.mjs?v=readability';
 import { dailyMath, dailyQuestionCount, mathTopics } from './subjects/daily-math.mjs?v=curriculum';
 import { currentEdition, shiftEdition, withEdition, worksheetDateLabel } from './worksheet-edition.mjs?v=calendar-days';
 
@@ -138,7 +138,10 @@ function mathSheet(topic, date, questions, { answers, previewing, start = 1 }) {
       if (previewing && !extension) item.append(element('span', 'story-label', '이야기 문제'));
     }
     if (extension) item.append(element('span', 'extension-label', '도전 · 초등 3~4학년'));
-    item.append(element('p', 'daily-question', prompt));
+    const question = element('p', 'daily-question');
+    if (story) question.append(...sentenceLines(prompt));
+    else question.textContent = prompt;
+    item.append(question);
     if (answers) item.append(solutionBody(steps, answer));
     else {
       item.append(element('div', 'writing-space'));

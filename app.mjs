@@ -1,10 +1,10 @@
 import { dateKey, holidayCalendarRange, months, schoolDays, studyDate, today } from './calendar.mjs?v=calendar-days';
-import { dateBar, mathWorkspace, solutionDetails, worksheetDesk } from './daily-practice.mjs?v=curriculum';
+import { dateBar, mathWorkspace, solutionDetails, worksheetDesk } from './daily-practice.mjs?v=readability';
 import { supplementalOrder } from './daily-order.mjs';
-import { element } from './dom.mjs';
+import { element, sentenceLines } from './dom.mjs?v=readability';
 import { dailyQuestionCount, mathTopics } from './subjects/daily-math.mjs?v=curriculum';
 import { mathProblems } from './subjects/math.mjs?v=print-20261223';
-import { numberBasicsPage } from './subjects/number-basics.mjs?v=curriculum';
+import { numberBasicsPage } from './subjects/number-basics.mjs?v=readability';
 import { koreanProblems } from './subjects/korean.mjs?v=curriculum';
 import { englishProblems } from './subjects/english.mjs?v=curriculum';
 import { hanjaProblems } from './subjects/hanja.mjs?v=curriculum';
@@ -127,6 +127,7 @@ function makeSheet(date, subject, answers, { previewing = true, limit } = {}) {
   const generated = subject.generate(date);
   const problems = limit ? supplementalOrder(generated.slice(0, limit), date, subject.id) : generated;
   const sheet = element('article', answers ? 'sheet answers' : 'sheet');
+  if (limit) sheet.classList.add('daily-supplement');
   if (limit && subject.id === 'korean') sheet.classList.add('reading-sheet');
   sheet.dataset.subject = subject.title;
   sheet.dataset.date = dateKey(date);
@@ -147,7 +148,11 @@ function makeSheet(date, subject, answers, { previewing = true, limit } = {}) {
   const list = element('ol', 'question-list');
   for (const [prompt, answer, explanation, passage] of problems) {
     const item = element('li');
-    if (passage && (!answers || limit)) item.append(element('p', 'passage', passage));
+    if (passage && (!answers || limit)) {
+      const reading = element('p', 'passage');
+      reading.append(...sentenceLines(passage));
+      item.append(reading);
+    }
     if (answers) {
       if (limit) item.append(element('p', 'prompt', prompt));
       item.append(element('strong', 'answer', `정답 ${answer}`), element('p', 'explanation', explanation));

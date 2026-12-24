@@ -12,6 +12,7 @@ const browser = await chromium.launch({
 const url = process.env.KIDS_MATH_URL ?? 'http://127.0.0.1:8278/';
 const evidence = process.env.KIDS_MATH_DAILY_EVIDENCE;
 const printEvidence = process.env.KIDS_MATH_PRINT_EVIDENCE ?? evidence;
+const readingEvidence = process.env.KIDS_MATH_READABILITY_EVIDENCE;
 
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, timezoneId: 'Asia/Seoul' });
@@ -24,6 +25,7 @@ try {
   await page.clock.setFixedTime(new Date('2027-02-24T01:00:00Z'));
   if (evidence) await mkdir(evidence, { recursive: true });
   if (printEvidence && printEvidence !== evidence) await mkdir(printEvidence, { recursive: true });
+  if (readingEvidence) await mkdir(readingEvidence, { recursive: true });
   assert.equal((await page.goto(url))?.status(), 200);
   const cards = page.getByRole('navigation', { name: '과목 선택' });
   assert.equal(await cards.count(), 1, '첫 화면에 과목 선택 메뉴가 있어야 합니다.');
@@ -59,11 +61,17 @@ try {
   assert.match(await first.locator('details').textContent(), /정답/u);
   const story = page.locator('.story-item').filter({ hasText: '문구점' }).first();
   assert.match(await story.locator('.daily-question').textContent(), /문구점.*연필/u);
+  assert.equal(await story.locator('.writing-space').isVisible(), false);
+  const screenLines = story.locator('.sentence-line');
+  assert.equal(await screenLines.count(), 3);
+  assert.equal(await screenLines.first().evaluate((node) => getComputedStyle(node).display), 'block');
+  assert.ok((await story.locator('summary').boundingBox()).height >= 44);
   if (!await story.locator('details[open]').count()) {
     await story.getByText('풀이 보기', { exact: true }).click();
   }
   assert.match(await story.locator('details[open]').textContent(), /처음에 있던 연필과 새로 온 연필을 합쳐요/u);
   if (evidence) await story.screenshot({ path: join(evidence, 'daily-solution.jpg'), quality: 85 });
+  if (readingEvidence) await story.screenshot({ path: join(readingEvidence, 'math-solution.jpg'), quality: 90 });
   await page.getByRole('button', { name: '문제 초기화', exact: true }).click();
   assert.match(await page.locator('#worksheet-edition').textContent(), /문제 세트 2/u);
   const secondPrompts = await page.locator('.daily-question').allTextContents();
@@ -91,6 +99,14 @@ try {
       assert.equal(await pageSheet.getAttribute('data-edition'), '2');
     }
     printedSets.push(await sheet.locator('.daily-question').allTextContents());
+    if (name === 'questions') {
+      await page.emulateMedia({ media: 'print' });
+      const lines = sheet.locator('.writing-space');
+      const [left, right] = await Promise.all([lines.nth(0).boundingBox(), lines.nth(1).boundingBox()]);
+      assert.ok(left && right && right.x > left.x && Math.abs(left.y - right.y) < 1);
+      assert.equal(await sheet.locator('.sentence-line').first().evaluate((node) => getComputedStyle(node).display), 'inline');
+      await page.emulateMedia({ media: null });
+    }
     const pdf = await page.pdf({ preferCSSPageSize: true });
     const info = execFileSync('pdfinfo', ['-'], { input: pdf, encoding: 'utf8' });
     const pdfText = execFileSync('pdftotext', ['-layout', '-', '-'], { input: pdf, encoding: 'utf8' });
@@ -100,6 +116,10 @@ try {
     if (name === 'questions') {
       assert.match(info, /^Pages:\s+1$/m);
       assert.doesNotMatch(pdfText, /정답/u);
+      if (readingEvidence) {
+        const image = execFileSync('pdftoppm', ['-png', '-singlefile', '-r', '110', '-'], { input: pdf });
+        await writeFile(join(readingEvidence, 'math-print.png'), image);
+      }
     } else {
       assert.match(info, /^Pages:\s+2$/m);
       assert.equal([...pdfText.matchAll(/정답\s+\d/gu)].length, 15);
@@ -223,12 +243,20 @@ try {
       const passages = await page.locator('#out .passage').allTextContents();
       assert.equal(passages.length, 3);
       assert.deepEqual(await page.locator('#print-output .passage').allTextContents(), passages);
+      const lines = page.locator('#out .passage').first().locator('.sentence-line');
+      assert.equal(await lines.count(), 3);
+      const [firstLine, secondLine] = await Promise.all([lines.nth(0).boundingBox(), lines.nth(1).boundingBox()]);
+      assert.ok(firstLine && secondLine && secondLine.y >= firstLine.y + firstLine.height);
     }
     const pdf = await page.pdf({ preferCSSPageSize: true });
     const text = execFileSync('pdftotext', ['-layout', '-', '-'], { input: pdf, encoding: 'utf8' });
     assert.ok(text.includes(level), title);
     assert.equal([...text.matchAll(/정답\s+/gu)].length, 15, title);
     await page.evaluate(() => dispatchEvent(new Event('afterprint')));
+    if (title === '국어' && readingEvidence) {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: join(readingEvidence, 'korean-mobile.jpg'), quality: 90 });
+    }
   }
 
   await page.setViewportSize({ width: 320, height: 700 });
@@ -250,6 +278,11 @@ try {
   desktopUrl.searchParams.set('date', '2027-02-24');
   await desktop.goto(desktopUrl.href);
   await desktop.locator('.worksheet-preview .sheet').waitFor();
+  const desktopQuestions = desktop.locator('.worksheet-preview .daily-question');
+  const [firstDesktopQuestion, secondDesktopQuestion] = await Promise.all([
+    desktopQuestions.nth(0).boundingBox(), desktopQuestions.nth(1).boundingBox(),
+  ]);
+  assert.ok(firstDesktopQuestion && secondDesktopQuestion && firstDesktopQuestion.x === secondDesktopQuestion.x);
   if (evidence) await desktop.screenshot({ path: join(evidence, 'print-desktop.jpg'), quality: 85 });
 
   desktopUrl.searchParams.delete('date');
